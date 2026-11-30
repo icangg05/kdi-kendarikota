@@ -3,10 +3,13 @@ FROM php:8.3-apache
 # -----------------------------
 # Install dependencies & Node.js
 # -----------------------------
+# GD dengan JPEG + WebP: upload gambar admin dikompres ke WebP (app/Support/KompresGambar.php).
 RUN apt-get update && apt-get install -y \
     build-essential \
     libpng-dev \
     libjpeg-dev \
+    libwebp-dev \
+    libfreetype6-dev \
     libonig-dev \
     libxml2-dev \
     libzip-dev \
@@ -21,6 +24,7 @@ RUN apt-get update && apt-get install -y \
  && apt-get install -y nodejs \
  && npm install -g npm@latest \
  && docker-php-ext-configure intl \
+ && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
  && docker-php-ext-install mysqli pdo_mysql mbstring exif pcntl bcmath gd zip intl
 
 # -----------------------------

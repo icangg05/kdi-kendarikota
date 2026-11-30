@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" preserveAspectRatio="xMidYMid slice">
+  <!-- Agenda: kalender dinding dengan tanggal ditandai, jam, tanaman. Ilustrasi datar palet portal. -->
+  <rect width="960" height="720" fill="#F7EED3"/>
+  <g transform="translate(0 -36)">
+  <circle cx="170" cy="620" r="270" fill="#F1E2B6"/>
+  <circle cx="830" cy="90" r="150" fill="#F3E6C2"/>
+  <rect x="300" y="78" width="360" height="400" rx="30" fill="#FFFFFF"/>
+  <path d="M300 108a30 30 0 0 1 30-30h300a30 30 0 0 1 30 30v68H300Z" fill="#173454"/>
+  <rect x="384" y="50" width="20" height="62" rx="10" fill="#E4B43F"/>
+  <rect x="556" y="50" width="20" height="62" rx="10" fill="#E4B43F"/>
+  <rect x="404" y="118" width="152" height="18" rx="9" fill="#FFFFFF" opacity=".9"/>
+  <g fill="#ECE8DF">
+    <rect x="337" y="204" width="46" height="38" rx="10"/><rect x="397" y="204" width="46" height="38" rx="10"/>
+    <rect x="457" y="204" width="46" height="38" rx="10"/><rect x="517" y="204" width="46" height="38" rx="10"/>
+    <rect x="577" y="204" width="46" height="38" rx="10"/>
+    <rect x="337" y="256" width="46" height="38" rx="10"/><rect x="397" y="256" width="46" height="38" rx="10"/>
+    <rect x="517" y="256" width="46" height="38" rx="10"/><rect x="577" y="256" width="46" height="38" rx="10"/>
+    <rect x="397" y="308" width="46" height="38" rx="10"/><rect x="457" y="308" width="46" height="38" rx="10"/>
+    <rect x="517" y="308" width="46" height="38" rx="10"/><rect x="577" y="308" width="46" height="38" rx="10"/>
+    <rect x="337" y="360" width="46" height="38" rx="10"/><rect x="397" y="360" width="46" height="38" rx="10"/>
+    <rect x="457" y="360" width="46" height="38" rx="10"/>
+  </g>
+  <rect x="457" y="256" width="46" height="38" rx="10" fill="#E0393B"/>
+  <path d="M469 275l8 8 15-16" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="337" y="308" width="46" height="38" rx="10" fill="#E4B43F"/>
+  <circle cx="712" cy="372" r="74" fill="#FFFFFF" stroke="#173454" stroke-width="12"/>
+  <path d="M712 372V326M712 372l32 20" stroke="#173454" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="712" cy="372" r="8" fill="#E0393B"/>
+  <path d="M188 470h96l-14 92h-68Z" fill="#1A5590"/>
+  <g fill="#3E9A6E">
+    <ellipse cx="214" cy="410" rx="22" ry="52" transform="rotate(-24 214 410)"/>
+    <ellipse cx="256" cy="402" rx="22" ry="56" transform="rotate(20 256 402)"/>
+    <ellipse cx="236" cy="380" rx="18" ry="58"/>
+  </g>
+  </g>
+</svg>

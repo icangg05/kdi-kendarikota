@@ -1,0 +1,123 @@
+<?php
+
+namespace Tests\Feature\Livewire;
+
+use App\Livewire\Pages\Porprov as HalamanPorprov;
+use App\Models\PorprovJadwal;
+use App\Models\PorprovKontingen;
+use App\Support\Porprov;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Carbon;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/** Halaman /porprov2026: kartu tuan rumah, klasemen, jadwal per hari + saringan. Memakai database dev (rollback). */
+class PorprovPageTest extends TestCase
+{
+  use DatabaseTransactions;
+
+  protected function setUp(): void
+  {
+    parent::setUp();
+    PorprovJadwal::query()->delete();
+    PorprovKontingen::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+  }
+
+  protected function tearDown(): void
+  {
+    Carbon::setTestNow();
+    parent::tearDown();
+  }
+
+  private function jadwal(string $tanggal, string $waktu, string $cabor, string $atlet, ?string $hasil = null, ?string $medali = null, ?string $venue = 'GOR Kota Kendari'): void
+  {
+    PorprovJadwal::create(compact('tanggal', 'waktu', 'cabor', 'atlet', 'hasil', 'medali', 'venue') + ['nomor' => 'Final']);
+  }
+
+  /** Logo resmi: kanan hero /porprov2026 (desktop) + kartu di awal isi (ponsel), dan di depan judul seksi beranda. */
+  public function test_logo_porprov_di_halaman_dan_beranda(): void
+  {
+    $logo = 'img/porprov/logo-porprov-xv-sultra-2026.webp';
+    $this->assertFileExists(public_path($logo));
+
+    $halaman = $this->get('/porprov2026')->assertOk()->getContent();
+    $this->assertSame(2, substr_count($halaman, $logo), 'Logo tampil dua kali di halaman Porprov: hero desktop dan kartu ponsel.');
+
+    \App\Models\Pengaturan::updateOrCreate(['slug' => 'porprov_tampil_beranda'], ['label' => 'Porprov: Tampil di Beranda', 'value' => '1']);
+    $this->get('/')->assertOk()->assertSee($logo, false)->assertSee('alt="Logo Porprov XV Sultra 2026"', false);
+  }
+
+  public function test_fase_acara_dan_hitung_mundur(): void
+  {
+    $this->assertSame(['fase' => 'pra', 'hariLagi' => 10, 'hariKe' => null, 'jumlahHari' => 7], Porprov::fase(Carbon::parse('2026-11-26 09:00', Porprov::TZ)));
+    $this->assertSame(3, Porprov::fase(Carbon::parse('2026-12-08 23:30', Porprov::TZ))['hariKe']);
+    $this->assertSame('selesai', Porprov::fase(Carbon::parse('2026-12-13 00:10', Porprov::TZ))['fase']);
+  }
+
+  public function test_sebelum_acara_tanpa_data(): void
+  {
+    Carbon::setTestNow(Carbon::parse('2026-11-26 09:00', Porprov::TZ));
+
+    $this->get('/porprov2026')->assertOk()
+      ->assertSee('Tuan rumah.')
+      ->assertSee('10 hari lagi')
+      ->assertSee('Jadwal pertandingan belum diumumkan')
+      ->assertDontSee('Klasemen kab/kota');
+  }
+
+  public function test_klasemen_tampil_setelah_medali_pertama(): void
+  {
+    PorprovKontingen::where('slug', Porprov::SLUG_KENDARI)->update(['emas' => 3]);
+
+    $this->get('/porprov2026')->assertOk()->assertSee('Klasemen kab/kota')->assertSee('#1');
+  }
+
+  public function test_saringan_hari_cari_medali_dan_menunggu_hasil(): void
+  {
+    Carbon::setTestNow(Carbon::parse('2026-12-07 15:00', Porprov::TZ));
+    $this->jadwal('2026-12-06', '08:00', 'Atletik', 'Atlet Satu', 'Juara 1', 'emas', 'Stadion Lakidende');
+    $this->jadwal('2026-12-07', '09:00', 'Renang', 'Atlet Dua'); // hari ini, jam sudah lewat, belum ada hasil
+    $this->jadwal('2026-12-08', '10:00', 'Tim Bola Voli Kota Kendari', 'Tim Bola Voli Putri Kota Kendari');
+
+    // Selama acara, bawaan = hari ini.
+    Livewire::test(HalamanPorprov::class)
+      ->assertViewHas('hariAktif', '2026-12-07')
+      ->assertSee('Atlet Dua')
+      ->assertSee('Menunggu hasil')
+      ->assertDontSee('Atlet Satu')
+      // Pencarian menjangkau semua hari, termasuk nama venue.
+      ->set('cari', 'lakidende')
+      ->assertSet('hari', 'semua')
+      ->assertSee('Atlet Satu')
+      ->assertDontSee('Atlet Dua')
+      ->call('hapusSaringan')
+      ->set('medali', true)
+      ->assertSee('Atlet Satu')
+      ->assertDontSee('Atlet Dua')
+      ->call('hapusSaringan')
+      // Nama tim tanpa "Kota Kendari" yang berulang.
+      ->assertSee('Tim Bola Voli Putri')
+      ->assertDontSee('Tim Bola Voli Putri Kota Kendari');
+  }
+
+  public function test_hari_lain_ditawarkan_saat_hari_terpilih_kosong(): void
+  {
+    $this->jadwal('2026-12-06', '08:00', 'Karate', 'Atlet Karate');
+    $this->jadwal('2026-12-09', '08:00', 'Renang', 'Atlet Renang');
+
+    Livewire::test(HalamanPorprov::class)
+      ->set('hari', '2026-12-09')
+      ->set('cabor', 'Karate')
+      ->assertSee('Ada 1 pertandingan yang cocok di hari lain.')
+      ->assertSee('Tampilkan semua hari');
+  }
+
+  public function test_jenis_hasil_dan_nama_peserta(): void
+  {
+    $this->assertSame('menang', HalamanPorprov::jenisHasil('Menang 3-0'));
+    $this->assertSame('imbang', HalamanPorprov::jenisHasil('Imbang 1-1'));
+    $this->assertNull(HalamanPorprov::jenisHasil('Juara 1 (10,71 detik)'));
+    $this->assertSame('Tim Sepak Bola', HalamanPorprov::singkatPeserta('Tim Sepak Bola Kota Kendari'));
+    $this->assertSame('Muh. Rizky', HalamanPorprov::singkatPeserta('Muh. Rizky'));
+  }
+}

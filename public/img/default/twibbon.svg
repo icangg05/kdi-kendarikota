@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" width="1080" height="1080">
+  <!-- Bingkai twibbon default: tengah transparan (foto pengguna terlihat), cincin navy-emas, pita "KOTA KENDARI". -->
+  <circle cx="540" cy="540" r="478" fill="none" stroke="#173454" stroke-width="72"/>
+  <circle cx="540" cy="540" r="434" fill="none" stroke="#E4B43F" stroke-width="10"/>
+  <path d="M250 880h580l-40 64 40 64H250l40-64Z" fill="#173454"/>
+  <path d="M250 880l-36 22 36 42Zm580 0 36 22-36 42Z" fill="#0F2640"/>
+  <text x="540" y="962" text-anchor="middle" fill="#FFFFFF" font-family="'Exo 2', 'Segoe UI', Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="10">KOTA KENDARI</text>
+  <path d="M540 30l16 34 37 5-27 26 7 37-33-18-33 18 7-37-27-26 37-5Z" fill="#E4B43F"/>
+</svg>

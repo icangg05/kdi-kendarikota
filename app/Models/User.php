@@ -3,16 +3,15 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
-
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 
-class User extends Authenticatable implements FilamentUser
+/** Akun panel admin. Peran (role) menentukan panel yang boleh dimasuki: lihat App\Admin\Panel. */
+class User extends Authenticatable
 {
-  /** @use HasFactory<\Database\Factories\UserFactory> */
+  /** @use HasFactory<UserFactory> */
   use HasFactory, Notifiable;
 
   /**
@@ -45,10 +44,6 @@ class User extends Authenticatable implements FilamentUser
     ];
   }
 
-  public function canAccessPanel(Panel $panel): bool
-  {
-    return true;
-  }
 
   public function dokumen_ppid()
   {

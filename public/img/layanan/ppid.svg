@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" preserveAspectRatio="xMidYMid slice">
+  <!-- PPID: petugas di meja layanan informasi, gelembung info dan tanya, monitor, dokumen. Ilustrasi datar palet portal. -->
+  <rect width="960" height="720" fill="#F8E4E1"/>
+  <g transform="translate(0 -36)">
+  <circle cx="480" cy="230" r="250" fill="#F3D6D1"/>
+  <circle cx="860" cy="560" r="190" fill="#F4DCD8"/>
+  <path d="M404 392c0-74 34-118 76-118s76 44 76 118Z" fill="#173454"/>
+  <path d="M456 300l24 40 24-40Z" fill="#FFFFFF"/>
+  <path d="M472 304l8 52 8-52Z" fill="#E0393B"/>
+  <rect x="464" y="250" width="32" height="40" rx="12" fill="#C68A5E"/>
+  <circle cx="480" cy="222" r="52" fill="#C68A5E"/>
+  <path d="M428 214c0-36 24-58 54-58 34 0 52 22 52 52-14-14-40-20-64-18-18 2-32 10-42 24Z" fill="#173454"/>
+  <rect x="200" y="384" width="560" height="28" rx="10" fill="#1A5590"/>
+  <rect x="220" y="410" width="520" height="150" rx="8" fill="#173454"/>
+  <rect x="440" y="440" width="80" height="18" rx="9" fill="#E4B43F"/>
+  <rect x="240" y="294" width="128" height="86" rx="10" fill="#173454"/>
+  <rect x="250" y="304" width="108" height="64" rx="6" fill="#DCE8F5"/>
+  <rect x="294" y="380" width="20" height="8" fill="#173454"/>
+  <g fill="#FFFFFF"><rect x="602" y="352" width="104" height="30" rx="4"/><rect x="610" y="342" width="104" height="12" rx="3" opacity=".8"/></g>
+  <path d="M586 92h150a28 28 0 0 1 28 28v66a28 28 0 0 1-28 28h-82l-38 34 6-34h-36a28 28 0 0 1-28-28v-66a28 28 0 0 1 28-28Z" fill="#FFFFFF"/>
+  <circle cx="660" cy="152" r="34" fill="#173454"/>
+  <circle cx="660" cy="134" r="6" fill="#FFFFFF"/>
+  <rect x="655" y="146" width="10" height="26" rx="5" fill="#FFFFFF"/>
+  <path d="M232 118h112a24 24 0 0 1 24 24v48a24 24 0 0 1-24 24h-16l4 30-34-30h-66a24 24 0 0 1-24-24v-48a24 24 0 0 1 24-24Z" fill="#E4B43F"/>
+  <g fill="#173454"><rect x="236" y="148" width="96" height="12" rx="6"/><rect x="236" y="172" width="64" height="12" rx="6" opacity=".55"/></g>
+  </g>
+</svg>

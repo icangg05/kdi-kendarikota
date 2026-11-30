@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Foto agenda default (16:10): lembar kalender dengan tanggal ditandai di atas latar krem, palet portal. -->
+  <rect width="1600" height="1000" fill="#ECE8DF"/>
+  <circle cx="1330" cy="170" r="300" fill="#E3DDD0"/>
+  <circle cx="230" cy="870" r="290" fill="#E3DDD0"/>
+  <rect x="560" y="210" width="480" height="560" rx="44" fill="#173454" opacity=".12" transform="translate(18 26)"/>
+  <rect x="560" y="210" width="480" height="560" rx="44" fill="#FFFFFF"/>
+  <path d="M560 254a44 44 0 0 1 44-44h392a44 44 0 0 1 44 44v86H560Z" fill="#173454"/>
+  <rect x="660" y="170" width="26" height="86" rx="13" fill="#E4B43F"/>
+  <rect x="914" y="170" width="26" height="86" rx="13" fill="#E4B43F"/>
+  <rect x="690" y="262" width="220" height="22" rx="11" fill="#FFFFFF" opacity=".9"/>
+  <g fill="#ECE8DF">
+    <rect x="606" y="378" width="62" height="52" rx="14"/><rect x="684" y="378" width="62" height="52" rx="14"/><rect x="762" y="378" width="62" height="52" rx="14"/><rect x="840" y="378" width="62" height="52" rx="14"/><rect x="918" y="378" width="62" height="52" rx="14"/>
+    <rect x="606" y="446" width="62" height="52" rx="14"/><rect x="684" y="446" width="62" height="52" rx="14"/><rect x="840" y="446" width="62" height="52" rx="14"/><rect x="918" y="446" width="62" height="52" rx="14"/>
+    <rect x="606" y="514" width="62" height="52" rx="14"/><rect x="684" y="514" width="62" height="52" rx="14"/><rect x="762" y="514" width="62" height="52" rx="14"/><rect x="840" y="514" width="62" height="52" rx="14"/><rect x="918" y="514" width="62" height="52" rx="14"/>
+    <rect x="606" y="582" width="62" height="52" rx="14"/><rect x="684" y="582" width="62" height="52" rx="14"/><rect x="762" y="582" width="62" height="52" rx="14"/>
+  </g>
+  <rect x="762" y="446" width="62" height="52" rx="14" fill="#1A5590"/>
+  <path d="m778 472 10 10 22-22" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="606" y="676" width="250" height="18" rx="9" fill="#ECE8DF"/>
+  <rect x="606" y="708" width="170" height="18" rx="9" fill="#ECE8DF"/>
+  <g transform="translate(1150 640)">
+    <circle r="96" fill="#FFFFFF"/>
+    <circle r="96" fill="none" stroke="#173454" stroke-width="12" opacity=".9"/>
+    <path d="M0-54V0l36 24" fill="none" stroke="#1A5590" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

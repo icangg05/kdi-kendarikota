@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T11:06:32+00:00",
+  "title": "Design System: Panel Admin Pemkot Kendari",
+  "scope": "Admin Livewire keempat panel (/admin, /admin-ppid, /admin-ipkd, /admin-porprov); sumber: resources/css/admin.css",
+  "extensions": {
+    "colorMeta": {
+      "navy-main": {
+        "role": "primary",
+        "displayName": "Navy Main",
+        "canonical": "#173454",
+        "tonalRamp": [
+          "oklch(0.18 0.047 252)",
+          "oklch(0.28 0.053 252)",
+          "oklch(0.38 0.059 252)",
+          "oklch(0.48 0.066 252)",
+          "oklch(0.60 0.067 252)",
+          "oklch(0.72 0.059 252)",
+          "oklch(0.85 0.051 252)",
+          "oklch(0.95 0.045 252)"
+        ]
+      },
+      "navy-aksi": {
+        "role": "primary",
+        "displayName": "Navy Aksi",
+        "canonical": "#1a5590",
+        "tonalRamp": [
+          "oklch(0.18 0.080 254)",
+          "oklch(0.28 0.091 254)",
+          "oklch(0.38 0.102 254)",
+          "oklch(0.48 0.112 254)",
+          "oklch(0.60 0.115 254)",
+          "oklch(0.72 0.102 254)",
+          "oklch(0.85 0.088 254)",
+          "oklch(0.95 0.077 254)"
+        ]
+      },
+      "krem": {
+        "role": "neutral",
+        "displayName": "Krem Beranda",
+        "canonical": "#f5f3ee",
+        "tonalRamp": [
+          "oklch(0.18 0.008 90)",
+          "oklch(0.28 0.009 90)",
+          "oklch(0.38 0.010 90)",
+          "oklch(0.48 0.011 90)",
+          "oklch(0.60 0.011 90)",
+          "oklch(0.72 0.010 90)",
+          "oklch(0.85 0.009 90)",
+          "oklch(0.95 0.008 90)"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#14161b",
+        "tonalRamp": [
+          "oklch(0.18 0.008 265)",
+          "oklch(0.28 0.009 265)",
+          "oklch(0.38 0.010 265)",
+          "oklch(0.48 0.011 265)",
+          "oklch(0.60 0.011 265)",
+          "oklch(0.72 0.010 265)",
+          "oklch(0.85 0.009 265)",
+          "oklch(0.95 0.008 265)"
+        ]
+      },
+      "redup": {
+        "role": "neutral",
+        "displayName": "Slate Redup",
+        "canonical": "oklch(0.446 0.04 257)",
+        "tonalRamp": [
+          "oklch(0.18 0.027 257)",
+          "oklch(0.28 0.030 257)",
+          "oklch(0.38 0.034 257)",
+          "oklch(0.48 0.037 257)",
+          "oklch(0.60 0.038 257)",
+          "oklch(0.72 0.034 257)",
+          "oklch(0.85 0.029 257)",
+          "oklch(0.95 0.026 257)"
+        ]
+      },
+      "bahaya": {
+        "role": "tertiary",
+        "displayName": "Merah Hapus/Galat",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(0.18 0.133 27)",
+          "oklch(0.28 0.151 27)",
+          "oklch(0.38 0.169 27)",
+          "oklch(0.48 0.187 27)",
+          "oklch(0.60 0.191 27)",
+          "oklch(0.72 0.169 27)",
+          "oklch(0.85 0.146 27)",
+          "oklch(0.95 0.128 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "login": {
+        "displayName": "Judul login",
+        "purpose": "\"Panel admin <aksen>\" di atas ilustrasi login."
+      },
+      "sapaan": {
+        "displayName": "Sapaan dasbor",
+        "purpose": "\"Selamat siang, <nama serif>\" di puncak dasbor."
+      },
+      "aksen": {
+        "displayName": "Aksen serif",
+        "purpose": "Satu kata/frasa: nama panel, nama pada sapaan, aksen judul login."
+      },
+      "judul-halaman": {
+        "displayName": "Judul halaman",
+        "purpose": "H1 kepala setiap halaman admin."
+      },
+      "isi": {
+        "displayName": "Isi",
+        "purpose": "Tabel, form, menu."
+      },
+      "angka": {
+        "displayName": "Angka dasbor",
+        "purpose": "Nilai pada wadah angka dasbor, tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "diam",
+        "value": "0 0 0 1px rgb(20 22 27 / 0.07), 0 10px 30px -24px rgb(20 22 27 / 0.45)",
+        "purpose": "Wadah putih di atas krem."
+      },
+      {
+        "name": "naik",
+        "value": "0 24px 56px -24px rgb(23 52 84 / 0.45)",
+        "purpose": "Dialog, toast, kartu login, laci menu."
+      },
+      {
+        "name": "menu-aktif",
+        "value": "0 10px 24px -14px rgb(0 0 0 / 0.7)",
+        "purpose": "Pil putih menu aktif di kolom navy."
+      }
+    ],
+    "motion": [
+      {
+        "name": "keadaan",
+        "value": "150ms ease-out",
+        "purpose": "Hover/fokus tombol, isian, menu."
+      },
+      {
+        "name": "muncul",
+        "value": "220ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Dialog, toast, laci menu, ibu jari sakelar."
+      },
+      {
+        "name": "lembar",
+        "value": "260ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Dialog sebagai lembar dari bawah di ponsel."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "ponsel",
+        "value": "40rem"
+      },
+      {
+        "name": "tablet",
+        "value": "48rem"
+      },
+      {
+        "name": "laci-menu",
+        "value": "64rem"
+      },
+      {
+        "name": "kisi-samping",
+        "value": "75rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Tombol Utama",
+      "kind": "button",
+      "refersTo": "tombol-utama",
+      "description": "Aksi utama halaman atau dialog: pil navy aksi, ikon + kata kerja.",
+      "html": "<button class=\"ds-tombol\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg>Buat pengumuman</button>",
+      "css": ".ds-tombol{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px;border:0;border-radius:9999px;background:#1a5590;color:#fff;font:600 14px/1 'Exo 2',system-ui,sans-serif;cursor:pointer;transition:background-color 150ms ease-out}.ds-tombol:hover{background:#154676}.ds-tombol:focus-visible{outline:2px solid #1a5590;outline-offset:2px}.ds-tombol:active{transform:translateY(1px)}"
+    },
+    {
+      "name": "Tombol Sekunder",
+      "kind": "button",
+      "refersTo": "tombol-sekunder",
+      "description": "Batal, lihat situs, aksi pendamping.",
+      "html": "<button class=\"ds-tombol-sekunder\">Batal</button>",
+      "css": ".ds-tombol-sekunder{min-height:40px;padding:0 18px;border:1px solid oklch(0.84 0.014 85);border-radius:9999px;background:#fff;color:#14161b;font:600 14px/1 'Exo 2',system-ui,sans-serif;cursor:pointer;transition:border-color 150ms ease-out}.ds-tombol-sekunder:hover{border-color:oklch(0.62 0.032 257)}.ds-tombol-sekunder:focus-visible{outline:2px solid #1a5590;outline-offset:2px}"
+    },
+    {
+      "name": "Menu Sidebar",
+      "kind": "nav",
+      "refersTo": "menu-sidebar-aktif",
+      "description": "Kolom navy dengan pil putih untuk halaman aktif.",
+      "html": "<nav class=\"ds-menu\"><a class=\"ds-menu-item aktif\" href=\"#\">Pengumuman</a><a class=\"ds-menu-item\" href=\"#\">Agenda</a><a class=\"ds-menu-item\" href=\"#\">Arsip</a></nav>",
+      "css": ".ds-menu{display:grid;gap:2px;width:240px;padding:12px;background:#173454;border-radius:16px}.ds-menu-item{display:flex;align-items:center;min-height:40px;padding:7px 14px;border-radius:9999px;color:rgb(255 255 255 / .9);font:550 14px 'Exo 2',system-ui,sans-serif;text-decoration:none;transition:background-color 150ms ease-out}.ds-menu-item:hover{background:rgb(255 255 255 / .08);color:#fff}.ds-menu-item.aktif{background:#fff;color:#173454;font-weight:650;box-shadow:0 10px 24px -14px rgb(0 0 0 / .7)}.ds-menu-item:focus-visible{outline:2px solid #fff;outline-offset:2px}"
+    },
+    {
+      "name": "Isian",
+      "kind": "input",
+      "refersTo": "isian",
+      "description": "Kotak isian 40px dengan fokus navy dan cincin lembut.",
+      "html": "<label class=\"ds-isian\"><span>Judul <b>*</b></span><input placeholder=\"Judul pengumuman\"></label>",
+      "css": ".ds-isian{display:grid;gap:7px;width:320px;font:650 13px 'Exo 2',system-ui,sans-serif;color:#14161b}.ds-isian b{color:oklch(0.505 0.213 27.518)}.ds-isian input{min-height:40px;padding:8px 14px;border:1px solid oklch(0.62 0.032 257);border-radius:12px;background:#fff;font:400 14px 'Exo 2',system-ui,sans-serif;color:#14161b;transition:border-color 150ms ease-out,box-shadow 150ms ease-out}.ds-isian input:hover{border-color:#14161b}.ds-isian input:focus{outline:none;border-color:#1a5590;box-shadow:0 0 0 1px #1a5590,0 0 0 4px rgb(26 85 144 / .18)}"
+    },
+    {
+      "name": "Lencana Status",
+      "kind": "chip",
+      "refersTo": "lencana",
+      "description": "Status permohonan, keberatan, jadwal: basuh + teks gelap.",
+      "html": "<span class=\"ds-lencana tunggu\">Menunggu</span> <span class=\"ds-lencana setuju\">Disetujui</span>",
+      "css": ".ds-lencana{display:inline-flex;padding:3px 10px;border-radius:9999px;font:650 12px/1.2 'Exo 2',system-ui,sans-serif}.ds-lencana.tunggu{background:oklch(0.962 0.059 95.617);color:oklch(0.476 0.114 61.907)}.ds-lencana.setuju{background:oklch(0.962 0.044 156.743);color:oklch(0.448 0.119 151.328)}"
+    },
+    {
+      "name": "Wadah Tabel",
+      "kind": "card",
+      "refersTo": "wadah",
+      "description": "Wadah putih 24px: bilah cari pil, kepala tabel krem, baris padat.",
+      "html": "<div class=\"ds-wadah\"><div class=\"ds-alat\"><input placeholder=\"Cari judul…\"></div><table><thead><tr><th>Judul</th><th>Tanggal</th></tr></thead><tbody><tr><td><b>Ringkasan APBD 2026</b></td><td>4 Feb 2026</td></tr></tbody></table></div>",
+      "css": ".ds-wadah{width:460px;overflow:hidden;border-radius:24px;background:#fff;box-shadow:0 0 0 1px rgb(20 22 27 / .07),0 10px 30px -24px rgb(20 22 27 / .45);font:400 14px 'Exo 2',system-ui,sans-serif;color:#14161b}.ds-alat{padding:14px 16px;border-bottom:1px solid #ece8df}.ds-alat input{width:240px;min-height:38px;padding:0 16px;border:1px solid oklch(0.62 0.032 257);border-radius:9999px;font:inherit}.ds-wadah table{width:100%;border-collapse:collapse}.ds-wadah th{padding:11px 14px;background:#faf8f4;color:oklch(0.446 0.04 257);font-size:13px;font-weight:650;text-align:left;border-bottom:1px solid #ece8df}.ds-wadah td{padding:10px 14px}.ds-wadah b{font-weight:600}"
+    },
+    {
+      "name": "Toast",
+      "kind": "custom",
+      "refersTo": "toast",
+      "description": "Konfirmasi setelah simpan/hapus di pojok kanan bawah.",
+      "html": "<div class=\"ds-toast\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg>Pengumuman ditambahkan.</div>",
+      "css": ".ds-toast{display:inline-flex;align-items:center;gap:10px;padding:12px 16px 12px 14px;border-radius:16px;background:#173454;color:#fff;font:550 14px 'Exo 2',system-ui,sans-serif;box-shadow:0 24px 56px -24px rgb(23 52 84 / .45)}.ds-toast svg{color:oklch(0.83 0.15 152)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Kantor di Balik Beranda",
+    "overview": "Staf masuk lewat pintu yang sama indahnya dengan beranda warga, lalu bekerja di ruang krem-navy yang rapi dan padat. Login adalah hero beranda versi panel: ilustrasi khas panel memenuhi layar dengan tirai gelap, logo putih dan tautan kembali ke portal, judul \"Panel admin\" dengan nama panel dalam serif miring, lalu kartu form putih solid. Ilustrasi membedakan pintu: senja Teluk Kendari (Portal), Balai Kota pagi (PPID), dokumen dan grafik keuangan (IPKD), lintasan stadion malam (Porprov).\n\nDi dalam, satu sistem komponen milik portal menggantikan kulit template: kolom navy penuh tinggi di kiri dengan merek, menu berkelompok, dan pengguna di kaki; topbar krem kaca dengan remah, pengalih tema, dan \"Lihat situs\"; kepala halaman berjudul besar dengan aksi pil di kanan; lalu wadah putih membulat berisi bilah cari, tabel padat, dan paginasi. Form singkat terbuka sebagai dialog, form panjang (pejabat, permohonan, halaman berisi editor) sebagai halaman sendiri. Setiap simpan memberi toast navy di pojok.",
+    "keyCharacteristics": [
+      "Login berilustrasi khas panel, judul beraksen serif, kartu putih solid; di ponsel pita gambar dengan kartu menumpang di tepinya.",
+      "Kolom navy 17rem, menu aktif berupa pil putih, label grup kalimat biasa.",
+      "Dasar krem, permukaan putih, tinta hampir hitam, teks sekunder slate; mode gelap tinta-slate dengan kolom navy lebih dalam.",
+      "Navy aksi untuk tombol utama, tautan, fokus, sakelar, dan pilihan; navy main untuk kolom menu, toast, dan halaman paginasi aktif.",
+      "Tombol, lencana, sakelar, bilah cari, paginasi berbentuk pil; wadah 24px; dialog 28px; kartu login 32px.",
+      "Exo 2 untuk semua teks; Instrument Serif miring hanya untuk nama panel di merek, judul login, dan nama pada sapaan dasbor."
+    ],
+    "rules": [
+      {
+        "name": "The Token Rule",
+        "body": "Warna komponen selalu dari variabel `:root` di admin.css; tidak ada heks lepas di komponen, supaya mode gelap ikut otomatis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Hover Rule",
+        "body": "Hover tombol berwarna selalu menggelap, tidak pernah menerang.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Accent Rule",
+        "body": "Serif miring hanya pada satu kata/frasa per layar dan tidak pernah di label, tombol, atau tabel.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Ambil warna dari variabel `:root` admin.css; tambahkan nilai gelapnya di `:root[data-tema=\"gelap\"]` setiap kali menambah token.",
+      "Pakai serif miring hanya untuk satu kata/frasa aksen.",
+      "Jaga baris tabel padat (sel 10px 14px, tanggal dan sumber tidak terlipat); ekspresi beranda berhenti di wadah.",
+      "Bedakan keadaan kosong \"belum ada data\" (dengan tombol tambah) dari \"pencarian tidak menemukan apa pun\" (dengan hapus pencarian).",
+      "Gambar login: 16:10, WebP 828/1600, ≤150 KB, pokok gambar di sepertiga kiri-atas; titik fokus di `App\\Admin\\Panel`."
+    ],
+    "donts": [
+      "Jangan kembalikan kulit Filament atau komponen template generik; halaman baru memakai komponen `x-admin.*`.",
+      "Jangan pakai kaca/blur untuk kartu form login (kontras isian tidak boleh bergantung pada foto).",
+      "Jangan pakai merah darurat #E0393B di admin.",
+      "Jangan bulatkan baris tabel atau naikkan tinggi baris demi gaya.",
+      "Jangan pakai garis tebal di satu sisi wadah atau menu aktif; aktif = pil penuh.",
+      "Jangan tambahkan keluarga huruf ketiga."
+    ]
+  }
+}

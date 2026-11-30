@@ -11,6 +11,12 @@ return new class extends Migration
    */
   public function up(): void
   {
+    // Database dari dump produksi sudah punya tabel ini tanpa catatan di tabel `migrations`: lewati, supaya
+    // `php artisan migrate --force` tidak gagal "table already exists". Instalasi baru tetap membuatnya.
+    if (Schema::hasTable('pejabat')) {
+      return;
+    }
+
     Schema::create('pejabat', function (Blueprint $table) {
       $table->id();
       $table->foreignId('opd_id')->constrained('opd')->onDelete('cascade');

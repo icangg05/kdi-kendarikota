@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <!-- Sampul halaman default (16:9): krem dengan lembar dokumen navy, lingkaran dekoratif. -->
+  <rect width="1600" height="900" fill="#ECE8DF"/>
+  <circle cx="1350" cy="160" r="300" fill="#E3DDD0"/>
+  <circle cx="230" cy="780" r="260" fill="#E3DDD0"/>
+  <rect x="610" y="190" width="380" height="500" rx="28" fill="#FFFFFF"/>
+  <path d="M610 218a28 28 0 0 1 28-28h324a28 28 0 0 1 28 28v92H610Z" fill="#173454"/>
+  <circle cx="680" cy="250" r="24" fill="#E4B43F"/>
+  <g fill="#D9D3C6"><rect x="660" y="360" width="280" height="22" rx="11"/><rect x="660" y="408" width="240" height="22" rx="11"/><rect x="660" y="456" width="280" height="22" rx="11"/><rect x="660" y="504" width="180" height="22" rx="11"/></g>
+  <rect x="660" y="584" width="130" height="50" rx="25" fill="#1A5590"/>
+</svg>

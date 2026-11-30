@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" width="1080" height="1350">
+  <!-- Infografis default (4:5): poster abstrak, kepala navy, grafik batang & donat, baris teks. -->
+  <rect width="1080" height="1350" fill="#F5F3EE"/>
+  <rect width="1080" height="360" fill="#173454"/>
+  <circle cx="930" cy="90" r="190" fill="#FFFFFF" opacity=".06"/>
+  <circle cx="150" cy="180" r="62" fill="#E4B43F"/>
+  <rect x="250" y="140" width="520" height="34" rx="17" fill="#FFFFFF"/>
+  <rect x="250" y="196" width="360" height="22" rx="11" fill="#FFFFFF" opacity=".55"/>
+  <rect x="80" y="430" width="440" height="420" rx="36" fill="#FFFFFF"/>
+  <g fill="#1A5590"><rect x="140" y="660" width="56" height="140" rx="10"/><rect x="230" y="580" width="56" height="220" rx="10"/><rect x="410" y="620" width="56" height="180" rx="10"/></g>
+  <rect x="320" y="500" width="56" height="300" rx="10" fill="#E4B43F"/>
+  <rect x="560" y="430" width="440" height="420" rx="36" fill="#FFFFFF"/>
+  <circle cx="780" cy="640" r="130" fill="none" stroke="#ECE8DF" stroke-width="56"/>
+  <circle cx="780" cy="640" r="130" fill="none" stroke="#173454" stroke-width="56" stroke-dasharray="520 817" transform="rotate(-90 780 640)"/>
+  <circle cx="780" cy="640" r="130" fill="none" stroke="#E0393B" stroke-width="56" stroke-dasharray="150 817" stroke-dashoffset="-520" transform="rotate(-90 780 640)"/>
+  <g fill="#D9D3C6"><rect x="80" y="920" width="920" height="26" rx="13"/><rect x="80" y="972" width="840" height="26" rx="13"/><rect x="80" y="1024" width="900" height="26" rx="13"/><rect x="80" y="1076" width="620" height="26" rx="13"/></g>
+  <rect y="1190" width="1080" height="160" fill="#ECE8DF"/>
+  <g fill="#173454"><circle cx="110" cy="1270" r="22"/><rect x="152" y="1258" width="300" height="24" rx="12" opacity=".35"/></g>
+</svg>

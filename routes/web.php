@@ -1,87 +1,89 @@
 <?php
 
+use App\Http\Controllers\CaptchaController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\IPKDController;
-use App\Http\Controllers\PPIDController;
+use App\Http\Controllers\LaporanKeuanganController;
+use App\Http\Controllers\CuacaController;
 use App\Http\Controllers\SitemapController;
-use App\Models\Download;
-use Illuminate\Support\Facades\Cookie;
+use App\Livewire\Pages;
+use App\Support\Captcha;
+use App\Support\PenandaImpor;
 use Illuminate\Support\Facades\Route;
 
 
-Route::get('/sitemap', [SitemapController::class, 'index']);
+// Sitemap mesin pencari, disusun dari database setiap diminta (dulu berkas public/sitemap.xml yang dibuat lewat /sitemap).
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::permanentRedirect('/sitemap', '/sitemap.xml');
+// Cuaca Kota Kendari (BMKG) untuk kartu "Waktu & cuaca" di hero beranda.
+Route::get('/cuaca-kendari', CuacaController::class)->name('cuaca');
 Route::get('/clear-unused-file', [SitemapController::class, 'clearUnusedFile'])->name('clear-unused-file');
+// Gambar captcha form PPID (kode hanya di session; lihat App\Support\Captcha).
+Route::get('/captcha/{jenis}', CaptchaController::class)->whereIn('jenis', array_keys(Captcha::JENIS))->middleware('throttle:60,1')->name('captcha');
 
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/event/{menu}', [HomeController::class, 'menuEvent']);
-Route::get('/arsip', [HomeController::class, 'menuArsip']);
-Route::get('/peraturan-daerah', [HomeController::class, 'menuPerda']);
-Route::get('/statistik', [HomeController::class, 'menuStatistik']);
+// Unduhan berkas (didaftarkan sebelum rute PPID generik /ppid/{jenisInformasi}/{slug}).
+// {kode}: kode samaran 6 karakter (App\Support\Samaran), bukan ID database; ID angka dari tautan lama dialihkan ke kodenya.
+Route::get('/ppid/download-dokumen/{kode}', [HomeController::class, 'downloadDokumenPPID'])->whereAlphaNumeric('kode')->name('downloadDokumenPPID');
+Route::get('/ppid/ipkd/download/{kode}', [IPKDController::class, 'download'])->whereAlphaNumeric('kode')->name('download-ipkd');
+Route::get('/laporan-keuangan/unduh/{kode}', [LaporanKeuanganController::class, 'unduh'])->whereAlphaNumeric('kode')->name('laporan-keuangan.unduh');
 
-// PPID
-Route::get('/ppid', [HomeController::class, 'menuPPID']);
-Route::get('/ppid/download-dokumen/{id}', [HomeController::class, 'downloadDokumenPPID'])->name('downloadDokumenPPID');
-// PPID - FORM PERMOHONAN
-Route::post('/ppid/form-permohonan', [PPIDController::class, 'ppidPostPermohonan'])->name('ppid-form-permohonan');
-Route::get('/ppid/form-permohonan', [HomeController::class, 'menuPPIDFormPermohonan'])->name('menuPPIDFormPermohonan');
-
-// PPID - CEK STATUS PERMOHONAN
-Route::post('/ppid/cek-permohonan', [PPIDController::class, 'cekPermohonan'])->name('cek-permohonan');
-// PPID - CEK STATUS PENGAJUAN KEBERATAN
-Route::post('/ppid/cek-pengajuan-keberatan', [PPIDController::class, 'cekPengajuanKeberatan'])->name('cek-pengajuan-keberatan');
-
-// PPID - FORM KEBERATAN
-Route::get('/ppid/form-pengajuan', [PPIDController::class, 'formKeberatan'])->name('form-keberatan');
-Route::post('/ppid/form-pengajuan', [PPIDController::class, 'postFormKeberatan'])->name('ppid-form-keberatan');
-Route::post('/ppid/get-permohonan', [PPIDController::class, 'getPermohonan'])->name('get-permohonan');
-
-// PPID - IPKD
-Route::get('/ppid/ipkd/download/{id}', [IPKDController::class, 'download'])->name('download-ipkd');
-Route::get('/ppid/ipkd/show/{id}', [IPKDController::class, 'show'])->name('ipkd-detail');
-Route::get('/ppid/ipkd/pelaporan/{tahun}', [IPKDController::class, 'index'])->name('menu-ipkd');
-
-// PPID - JENIS INFORMASI & DETAIL
-Route::get('/ppid/{jenisInformasi}', [HomeController::class, 'menuPPIDJenisInformasi'])->name('menuPPIDJenisInformasi');
-Route::get('/ppid/{jenisInformasi}/{slug}', [HomeController::class, 'menuPPIDJenisInformasiDetail'])->name('menuPPIDJenisInformasiDetail');
-
-
-Route::get('/direktori/{direktori}', [HomeController::class, 'menuDirektori']);
-Route::get('/direktori/{direktori}/{lokasiId}', [HomeController::class, 'viewLokasi']);
-Route::get('/kendari-kita/sejarah-kota-kendari', [HomeController::class, 'sejarah']);
-Route::get('/kendari-kita/visi-misi', [HomeController::class, 'visiMisi']);
-Route::get('/kendari-kita/walikota', [HomeController::class, 'walikota']);
-Route::get('/kendari-kita/wakil-walikota', [HomeController::class, 'wakilWalikota']);
-Route::get('/kendari-kita/pejabat-pemerintah', [HomeController::class, 'pejabat']);
-Route::get('/kendari-kita/perangkat-daerah', [HomeController::class, 'perangkatDaerah']);
-Route::get('/kendari-kita/ruang-lingkup', [HomeController::class, 'ruangLingkup']);
-Route::get('/all-sub-domain', [HomeController::class, 'allSubDomain']);
-Route::get('/all-twibbon', [HomeController::class, 'allTwibbon']);
-
-Route::post('/api/count-download', function () {
-  $data = Download::where('link', request('link'))->first();
-  abort_if(!$data, 404);
-
-  if (!Cookie::get('downloaded_id_' . $data->id)) {
-    $data->increment('download');
-    Cookie::queue('downloaded_id_' . $data->id, true, 10);
-    $message = 'Success count download';
+// Setelah impor database di panel admin (mode lokal) dan sebelum migrasi: halaman mandiri tanpa kueri. Tanpa penanda
+// impor (migrasi sudah dijalankan) dialihkan ke panel admin Cadangan database. Lihat App\Support\PenandaImpor.
+Route::get('/impor-berhasil', function () {
+  if (! PenandaImpor::ada()) {
+    return redirect()->route('admin.cadangan');
   }
 
-  return response()->json([
-    'message' => $message ?? 'Success. Nothing to update',
-  ]);
-});
+  return response()->view('impor-berhasil', ['info' => PenandaImpor::baca()])->header('Cache-Control', 'no-store');
+})->name('impor-berhasil');
 
-// Dashboard route
-// Route::get('/dashboard', function () {
-//   return Inertia::render('Dashboard');
-// })->middleware(['auth', 'verified'])->name('dashboard');
+// Halaman publik (Livewire).
+Route::livewire('/', Pages\Beranda::class)->name('home');
+Route::livewire('/porprov2026', Pages\Porprov::class)->name('porprov.index');
 
-// Route::middleware('auth')->group(function () {
-//   Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-//   Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-//   Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-// });
+// Profil
+Route::livewire('/profil/sejarah-kota-kendari', Pages\HalamanProfil::class)->defaults('jenis', 'sejarah');
+Route::livewire('/profil/visi-misi', Pages\HalamanProfil::class)->defaults('jenis', 'visi-misi');
+Route::livewire('/profil/ruang-lingkup', Pages\HalamanProfil::class)->defaults('jenis', 'ruang-lingkup');
+Route::livewire('/profil/walikota', Pages\ProfilPimpinan::class)->defaults('jabatan', 1);
+Route::livewire('/profil/wakil-walikota', Pages\ProfilPimpinan::class)->defaults('jabatan', 2);
+Route::livewire('/profil/pejabat-pemerintah', Pages\Pejabat::class);
+Route::livewire('/profil/perangkat-daerah', Pages\PerangkatDaerah::class);
+Route::livewire('/profil/demografi', Pages\Demografi::class)->name('demografi');
+// Alamat lama /kendari-kita/* (sudah terindeks & tersebar) diarahkan permanen ke /profil/*.
+Route::get('/kendari-kita/{halaman}', fn (string $halaman) => redirect("/profil/{$halaman}", 301));
 
-// Auth route
-// require __DIR__ . '/auth.php';
+// Event & dokumen
+Route::livewire('/event/agenda', Pages\Agenda::class);
+Route::livewire('/event/pengumuman', Pages\Pengumuman::class);
+Route::livewire('/event/video', Pages\Video::class)->name('video');
+Route::livewire('/arsip', Pages\TabelInformasi::class)->defaults('jenis', 'arsip');
+Route::livewire('/peraturan-daerah', Pages\TabelInformasi::class)->defaults('jenis', 'peraturan-daerah');
+Route::livewire('/statistik', Pages\TabelInformasi::class)->defaults('jenis', 'statistik');
+
+// Direktori, aplikasi, twibbon
+Route::livewire('/direktori/{direktori}', Pages\Direktori::class);
+Route::livewire('/direktori/{direktori}/{lokasi}', Pages\DetailLokasi::class)->whereAlphaNumeric('lokasi');
+Route::livewire('/aplikasi', Pages\SemuaAplikasi::class)->name('aplikasi');
+Route::permanentRedirect('/all-sub-domain', '/aplikasi');
+Route::livewire('/all-twibbon', Pages\DaftarTwibbon::class);
+// Halaman detail twibbon dihapus: generatornya kini di /all-twibbon (?twibbon=KODE membuka bingkai itu langsung).
+Route::get('/twibbon/{id}', fn (string $id) => redirect('/all-twibbon' . (($kode = \App\Models\Twibbon::find((int) $id)?->kodeSamaran()) ? '?twibbon=' . $kode : ''), 301))->whereNumber('id');
+
+// Laporan Keuangan (menu navbar & footer; data dari /admin-ipkd/laporan-keuangan): tabel per tahun anggaran, tanpa
+// {tahun} = tahun LKPD terbaru. Detail sebelum rute bertahun (tahunnya angka, jadi tidak bentrok).
+Route::livewire('/laporan-keuangan/dokumen/{kode}', Pages\LaporanKeuanganDetail::class)->whereAlphaNumeric('kode')->name('laporan-keuangan.dokumen');
+Route::livewire('/laporan-keuangan/{tahun?}', Pages\LaporanKeuangan::class)->whereNumber('tahun')->name('laporan-keuangan');
+
+// PPID (rute spesifik sebelum /ppid/{jenisInformasi})
+Route::livewire('/ppid', Pages\Ppid::class)->name('ppid');
+Route::livewire('/ppid/form-permohonan', Pages\FormPermohonan::class)->name('menuPPIDFormPermohonan');
+Route::livewire('/ppid/form-pengajuan', Pages\FormKeberatan::class)->name('form-keberatan');
+Route::livewire('/ppid/profil', Pages\PpidProfil::class)->name('ppid-profil');
+Route::livewire('/ppid/lacak-status', Pages\PpidLacak::class)->name('ppid-lacak');
+Route::livewire('/ppid/ipkd', Pages\Ipkd::class)->name('ppid-ipkd');
+Route::livewire('/ppid/ipkd/pelaporan/{tahun}', Pages\Ipkd::class)->whereNumber('tahun')->name('menu-ipkd');
+Route::livewire('/ppid/ipkd/show/{kode}', Pages\IpkdDetail::class)->whereAlphaNumeric('kode')->name('ipkd-detail');
+// /ppid/daftar-informasi = semua kategori; /ppid/informasi-berkala dst. = satu kategori.
+Route::livewire('/ppid/{jenisInformasi}', Pages\PpidJenisInformasi::class)->name('menuPPIDJenisInformasi');
+Route::livewire('/ppid/{jenisInformasi}/{slug}', Pages\PpidDokumen::class)->name('menuPPIDJenisInformasiDetail');

@@ -12,8 +12,9 @@ return [
     | sotoy other UI elements where an application name needs to be displayed.
     |
     */
+    // Batas atas unggahan (KB): aturan unggahan sementara Livewire, impor cadangan database, dan plafon pengaturan
+    // "Maksimal ukuran berkas". Batas yang berlaku untuk gambar/berkas diatur admin di /admin/pengaturan (App\Support\BatasUnggah).
     'max_file_size' => '307200',
-    'max_img_size' => '2048',
 
     'name' => env('APP_NAME', 'Laravel'),
 
@@ -123,6 +124,25 @@ return [
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Kompres Gambar Upload
+    |--------------------------------------------------------------------------
+    |
+    | Gambar JPEG/PNG/WebP yang diunggah (panel admin dan form PPID) disimpan
+    | sebagai WebP: lebar dibatasi lebar_maks piksel, kualitas 0-100.
+    | Lihat app/Support/KompresGambar.php. Matikan dengan KOMPRES_GAMBAR=false.
+    |
+    */
+
+    'upload' => [
+        'kompres_gambar' => [
+            'aktif' => (bool) env('KOMPRES_GAMBAR', true),
+            'lebar_maks' => 1920,
+            'kualitas' => 85, // kualitas WebP 0–100, juga untuk versi kecil (App\Support\Gambar::kecil)
+        ],
     ],
 
 ];

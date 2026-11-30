@@ -23,3 +23,7 @@ yarn-error.log
 /.zed
 
 /storage/app/kendarikota-462713-79720e0d3bac.json
+/graphify-out
+
+# Dump/cadangan database (berisi data produksi, termasuk hash password akun): jangan masuk repo.
+*.sql

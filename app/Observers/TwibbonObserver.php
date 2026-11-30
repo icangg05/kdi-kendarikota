@@ -20,8 +20,11 @@ class TwibbonObserver
    */
   public function updated(Twibbon $twibbon): void
   {
-    if ($twibbon->isDirty('img') && $oldImg = $twibbon->getOriginal('img')) {
-      Storage::disk('public')->delete($oldImg);
+    // Versi terkompres dan versi HD dihapus bila diganti.
+    foreach (['img', 'img_hd'] as $kolom) {
+      if ($twibbon->wasChanged($kolom) && ($lama = $twibbon->getOriginal($kolom))) {
+        Storage::disk('public')->delete($lama);
+      }
     }
   }
 
@@ -30,8 +33,8 @@ class TwibbonObserver
    */
   public function deleted(Twibbon $twibbon): void
   {
-    if (! is_null($twibbon->img)) {
-      Storage::disk('public')->delete($twibbon->img);
+    foreach (array_filter([$twibbon->img, $twibbon->img_hd]) as $berkas) {
+      Storage::disk('public')->delete($berkas);
     }
   }
 

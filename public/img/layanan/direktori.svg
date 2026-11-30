@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" preserveAspectRatio="xMidYMid slice">
+  <!-- Direktori: peta kota dengan jalan, taman, air, penanda lokasi, rumah sakit dan sekolah. Ilustrasi datar palet portal. -->
+  <rect width="960" height="720" fill="#DDEFE6"/>
+  <g transform="translate(0 -36)">
+  <path d="M0 470c120-40 220 30 330-6s180-64 300-20 210 30 330-10V720H0Z" fill="#C9DDF0"/>
+  <g fill="#C8E6D5">
+    <rect x="96" y="70" width="230" height="150" rx="18"/><rect x="580" y="64" width="250" height="130" rx="18"/>
+    <rect x="120" y="272" width="190" height="130" rx="18"/><rect x="560" y="250" width="270" height="150" rx="18"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+    <path d="M0 238H960" stroke-width="34"/><path d="M444 0V560" stroke-width="34"/>
+    <path d="M150 640 820 40" stroke-width="22"/>
+  </g>
+  <g fill="#3E9A6E"><circle cx="162" cy="330" r="26"/><circle cx="214" cy="356" r="20"/><circle cx="252" cy="318" r="24"/></g>
+  <path d="M300 186C340 120 408 196 478 150S610 120 690 196" fill="none" stroke="#173454" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 18"/>
+  <g transform="translate(300 196) scale(.7)">
+    <path d="M0 0C-26-32-46-52-46-80A46 46 0 1 1 46-80C46-52 26-32 0 0Z" fill="#173454"/><circle cy="-80" r="17" fill="#FFFFFF"/>
+  </g>
+  <g transform="translate(690 206) scale(.8)">
+    <path d="M0 0C-26-32-46-52-46-80A46 46 0 1 1 46-80C46-52 26-32 0 0Z" fill="#E4B43F"/><circle cy="-80" r="17" fill="#FFFFFF"/>
+  </g>
+  <ellipse cx="480" cy="300" rx="44" ry="12" fill="#173454" opacity=".2"/>
+  <g transform="translate(480 296) scale(1.5)">
+    <path d="M0 0C-26-32-46-52-46-80A46 46 0 1 1 46-80C46-52 26-32 0 0Z" fill="#E0393B"/><circle cy="-80" r="17" fill="#FFFFFF"/>
+  </g>
+  <rect x="604" y="292" width="84" height="84" rx="18" fill="#FFFFFF"/>
+  <path d="M646 312v44M624 334h44" stroke="#E0393B" stroke-width="12" stroke-linecap="round"/>
+  <path d="M190 112l46-30 46 30Z" fill="#1A5590"/>
+  <rect x="196" y="112" width="80" height="62" rx="6" fill="#FFFFFF"/>
+  <rect x="226" y="140" width="20" height="34" rx="4" fill="#E4B43F"/>
+  </g>
+</svg>

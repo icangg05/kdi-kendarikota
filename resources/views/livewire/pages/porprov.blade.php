@@ -1,0 +1,217 @@
+@php
+  // `$medali` adalah saringan peraih medali (properti Livewire); palet medali bernama $paletMedali.
+  $paletMedali = \App\Support\Porprov::MEDALI;
+  $adaJadwal = $semua->isNotEmpty();
+  $kelasChip = 'inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-nthmain';
+  $chipAktif = 'bg-nthmain/10 text-main ring-1 ring-inset ring-nthmain/50';
+  $chipPasif = 'text-slate-700 ring-1 ring-inset ring-black/10 hover:bg-white';
+  $kelasTombol = 'inline-flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold transition';
+  $ikonHasil = ['menang' => ['check', 'text-emerald-700'], 'kalah' => ['x', 'text-slate-500'], 'imbang' => ['minus', 'text-slate-500']];
+  $labelHari = $daftarHari->firstWhere('tanggal', $hariAktif)['panjang'] ?? null;
+@endphp
+
+{{-- Porprov XV Sultra 2026 dalam dunia beranda (kerangka ringkas, pil halaman Event): perolehan medali (kartu navy tuan
+     rumah + klasemen kab/kota, komponen yang sama dengan beranda; sebelum acara: hitung mundur), lalu jadwal & hasil
+     kontingen Kendari per hari dengan saringan cabor, kata kunci, dan peraih medali (tersimpan di URL). --}}
+<div>
+  <x-kendari-kita.kerangka judul="Porprov XV" aksen="Sultra 2026" :keterangan="'Kontingen Kota Kendari, tuan rumah Pekan Olahraga Provinsi Sulawesi Tenggara, ' . $ringkasan['jadwalEvent'] . '.'"
+    href="/porprov2026" :menu="config('menu.event.menu')" :remah="[['Event', null], ['Porprov XV 2026', null]]" label-nav="Halaman event" :tetangga="false" ringkas>
+    {{-- Logo acara: kanan hero di desktop; di ponsel/tablet hero bertinggi tetap, jadi kartunya di awal isi. --}}
+    <x-slot:samping>
+      <x-porprov.logo muat="eager" class="w-72 shadow-[0_24px_60px_-28px_rgb(0_0_0/0.7)] xl:w-80" />
+    </x-slot:samping>
+    <x-porprov.logo class="mb-8 w-60 sm:w-64 lg:hidden" />
+
+    <section id="klasemen" aria-labelledby="judul-perolehan" class="scroll-mt-28 lg:scroll-mt-32">
+      <h2 id="judul-perolehan" class="mb-5 text-2xl font-light tracking-tight lg:text-[2rem]">Perolehan <span class="font-aksen italic text-slate-600">medali</span></h2>
+      {{-- grid-cols-1 + min-w-0: tabel lebar (bergulir sendiri) tidak boleh melebarkan halaman di ponsel. --}}
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
+        <div @class(['lg:col-span-4' => $ringkasan['sudahDimulai'], 'lg:col-span-5' => ! $ringkasan['sudahDimulai']])>
+          <x-porprov.kartu-tuan-rumah :data="$ringkasan" :fase="$fase" status :tautan="$adaJadwal ? ['#jadwal', 'Jadwal & hasil pertandingan'] : null" />
+        </div>
+
+        @if ($ringkasan['sudahDimulai'])
+          <div class="min-w-0 lg:col-span-8">
+            <x-porprov.kartu-klasemen :data="$ringkasan" />
+          </div>
+        @else
+          <div class="lg:col-span-7">
+            <div class="h-full rounded-[2rem] bg-white p-6 ring-1 ring-black/5 lg:p-8">
+              <h3 class="text-lg font-semibold text-tinta">Yang perlu diketahui</h3>
+              <dl class="mt-4 divide-y divide-black/[0.06] text-sm">
+                @foreach ([
+                  ['calendar-days', 'Waktu', $ringkasan['jadwalEvent'] . ', Kota Kendari tuan rumah'],
+                  ['trophy', 'Peserta', $ringkasan['jumlahKontingen'] . ' kabupaten/kota se-Sulawesi Tenggara'],
+                  ['chart-column', 'Klasemen', 'Tampil di halaman ini begitu medali pertama dibagikan, urut emas lalu perak lalu perunggu'],
+                  ['clock', 'Jadwal Kendari', $adaJadwal ? 'Sudah tersedia di bawah, waktu dalam WITA' : 'Diumumkan panitia menjelang pembukaan, tampil di bawah'],
+                ] as [$ikon, $label, $isi])
+                  <div class="flex gap-3 py-3 first:pt-0 last:pb-0">
+                    <x-ikon :name="$ikon" class="mt-0.5 size-5 shrink-0 text-nthmain" />
+                    <div class="sm:flex sm:gap-3">
+                      <dt class="font-semibold text-tinta sm:w-32 sm:shrink-0">{{ $label }}</dt>
+                      <dd class="text-slate-700">{{ $isi }}</dd>
+                    </div>
+                  </div>
+                @endforeach
+              </dl>
+            </div>
+          </div>
+        @endif
+      </div>
+    </section>
+
+    <section id="jadwal" aria-labelledby="judul-jadwal" class="mt-12 scroll-mt-28 lg:mt-16 lg:scroll-mt-32">
+      <div class="mb-5 flex flex-col gap-1 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+        <h2 id="judul-jadwal" tabindex="-1" class="text-2xl font-light tracking-tight focus:outline-none lg:text-[2rem]">Jadwal &amp; <span class="font-aksen italic text-slate-600">hasil</span></h2>
+        <p class="text-sm text-slate-600">Pertandingan kontingen Kota Kendari · waktu WITA</p>
+      </div>
+
+      @if (! $adaJadwal)
+        <div class="rounded-[2rem] bg-white px-6 py-10 text-center ring-1 ring-black/5 lg:py-14">
+          <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-krem text-nthmain"><x-ikon name="calendar-clock" class="size-6" /></span>
+          <p class="mt-4 text-lg font-semibold">Jadwal pertandingan belum diumumkan</p>
+          <p class="mx-auto mt-1 max-w-md text-slate-600">Jadwal kontingen Kota Kendari tampil di sini begitu dirilis panitia, menjelang pembukaan {{ $ringkasan['jadwalEvent'] }}.</p>
+        </div>
+      @else
+        {{-- Chip hari: satu baris yang bisa digeser; angka = pertandingan yang cocok dengan saringan lain. --}}
+        <div x-data="deretGeser" x-on:scroll.passive="ukur()" x-on:resize.window.debounce.150ms="ukur()" :style="masker"
+          role="group" aria-label="Hari pertandingan" class="relative mb-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <button type="button" wire:click="$set('hari', 'semua')" aria-pressed="{{ $hariAktif === 'semua' ? 'true' : 'false' }}"
+            @class([$kelasChip, $chipAktif => $hariAktif === 'semua', $chipPasif => $hariAktif !== 'semua'])>
+            @if ($hariAktif === 'semua') <x-ikon name="check" class="size-4" /> @endif
+            Semua hari <span class="text-xs tabular-nums text-slate-600">{{ $cocok->count() }}<span class="sr-only"> pertandingan</span></span>
+          </button>
+          @foreach ($daftarHari as $h)
+            <button type="button" wire:key="hari-{{ $h['tanggal'] }}" wire:click="$set('hari', '{{ $h['tanggal'] }}')" aria-pressed="{{ $hariAktif === $h['tanggal'] ? 'true' : 'false' }}"
+              @class([$kelasChip, $chipAktif => $hariAktif === $h['tanggal'], $chipPasif => $hariAktif !== $h['tanggal'], 'opacity-60' => $h['jumlah'] === 0 && $hariAktif !== $h['tanggal']])>
+              @if ($hariAktif === $h['tanggal']) <x-ikon name="check" class="size-4" /> @endif
+              {{ $h['label'] }} <span class="text-xs tabular-nums text-slate-600">{{ $h['jumlah'] }}<span class="sr-only"> pertandingan</span></span>
+            </button>
+          @endforeach
+        </div>
+
+        <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+          <form role="search" x-on:submit.prevent class="relative w-full sm:flex-1 lg:max-w-sm">
+            <label for="cari-jadwal" class="sr-only">Cari atlet, cabor, atau venue</label>
+            <x-ikon name="search" wire:loading.remove wire:target="cari" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-500" />
+            <x-ikon name="loader2" wire:loading wire:target="cari" class="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 animate-spin text-nthmain" />
+            <input id="cari-jadwal" type="search" wire:model.live.debounce.350ms="cari" enterkeyhint="search" autocomplete="off"
+              placeholder="Cari atlet, cabor, atau venue"
+              class="h-12 w-full rounded-full border-0 bg-white pl-12 pr-4 text-base text-tinta shadow-[0_10px_30px_-22px_rgb(20_22_27/0.4)] ring-1 ring-black/10 placeholder:text-slate-500 focus:ring-2 focus:ring-nthmain" />
+          </form>
+          <div class="flex gap-2">
+            <div class="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
+              <label for="cabor-jadwal" class="sr-only">Cabang olahraga</label>
+              <select id="cabor-jadwal" wire:model.live="cabor"
+                class="h-12 w-full appearance-none truncate rounded-full border-0 bg-white pl-4 pr-10 text-base text-tinta ring-1 ring-black/10 focus:ring-2 focus:ring-nthmain">
+                <option value="">Semua cabor</option>
+                @foreach ($daftarCabor as $c)
+                  <option value="{{ $c }}">{{ $c }}</option>
+                @endforeach
+              </select>
+              <x-ikon name="chevron-down" class="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
+            </div>
+            <button type="button" wire:click="$toggle('medali')" aria-pressed="{{ $medali ? 'true' : 'false' }}"
+              @class([$kelasChip, 'min-h-12', $chipAktif => $medali, $chipPasif => ! $medali])>
+              <x-ikon :name="$medali ? 'check' : 'medal'" class="size-4" /> Peraih medali
+            </button>
+          </div>
+        </div>
+
+        {{-- Ringkasan (diumumkan ke pembaca layar) dan jalan pintas menghapus saringan. --}}
+        <div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mb-8">
+          <p aria-live="polite" class="text-sm text-slate-600">
+            <span class="font-semibold tabular-nums text-tinta">{{ $grup->sum(fn ($g) => $g['items']->count()) }}</span> pertandingan{{ $hariAktif !== 'semua' ? ' · ' . $labelHari : '' }}{{ $caborAktif ? ' · ' . $caborAktif : '' }}{{ $medali ? ' · peraih medali' : '' }}{{ $kata !== '' ? ' · “' . $kata . '”' : '' }}
+            @unless ($tersaring || $hariAktif !== 'semua')
+              <span class="text-slate-600">({{ $semua->where('selesai', true)->count() }} selesai, {{ $semua->where('selesai', false)->count() }} mendatang)</span>
+            @endunless
+          </p>
+          @if ($tersaring)
+            <button type="button" wire:click="hapusSaringan" class="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-nthmain hover:underline">
+              <x-ikon name="x" class="size-4" /> Hapus saringan
+            </button>
+          @endif
+        </div>
+
+        <div wire:loading.class="opacity-60" wire:target="hari, cabor, cari, medali, hapusSaringan" class="transition-opacity">
+          @forelse ($grup as $g)
+            <div wire:key="grup-{{ $g['tanggal'] }}" @class(['mt-8 lg:mt-10' => ! $loop->first])>
+              {{-- Judul hari menempel di bawah navbar selama daftarnya digulir. --}}
+              <div class="sticky top-[4.75rem] z-[5] -mx-2 mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl bg-krem/95 px-2 py-2 backdrop-blur-sm lg:top-[5.75rem]">
+                <h3 class="flex items-center gap-2 text-base font-semibold text-tinta lg:text-lg">
+                  {{ $g['label'] }}
+                  @if ($g['hariIni'])
+                    <span class="rounded-full bg-main px-2.5 py-0.5 text-xs font-semibold text-white">Hari ini</span>
+                  @endif
+                </h3>
+                @if ($g['medali']->isNotEmpty())
+                  <p class="flex items-center gap-2 text-sm font-semibold tabular-nums text-tinta">
+                    <span class="sr-only">Medali Kendari hari itu:</span>
+                    @foreach ($g['medali'] as $kunci => $n)
+                      <span class="inline-flex items-center gap-1">
+                        <span class="size-3 rounded-full bg-gradient-to-b {{ $paletMedali[$kunci]['gradien'] }} ring-1 ring-black/10" aria-hidden="true"></span>
+                        {{ $n }}<span class="sr-only"> {{ mb_strtolower($paletMedali[$kunci]['label']) }}{{ $loop->last ? '' : ',' }}</span>
+                      </span>
+                    @endforeach
+                  </p>
+                @endif
+              </div>
+
+              <ol class="divide-y divide-black/[0.06] overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5">
+                @foreach ($g['items'] as $j)
+                  <li wire:key="jadwal-{{ $j['id'] }}" class="flex gap-4 p-4 sm:gap-5 sm:px-6 sm:py-5">
+                    <span class="w-12 shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-main sm:w-14">{{ $j['waktu'] ?? '–' }}</span>
+                    <div class="min-w-0 flex-1 sm:flex sm:items-start sm:justify-between sm:gap-6">
+                      <div class="min-w-0">
+                        <h4 class="text-balance font-semibold leading-snug text-tinta">
+                          {{ $j['peserta'] }}@if ($j['lawan']) <span class="font-normal text-slate-600">vs {{ $j['lawan'] }}</span>@endif
+                        </h4>
+                        <p class="mt-0.5 text-sm text-nthmain"><span class="font-semibold">{{ $j['cabor'] }}</span>@if ($j['nomor'])<span class="text-slate-600"> · {{ $j['nomor'] }}</span>@endif</p>
+                        @if ($j['venue'])
+                          <a href="{{ $j['peta'] }}" target="_blank" rel="noopener" class="mt-0.5 inline-flex min-h-8 items-center gap-1.5 text-sm text-slate-600 underline-offset-4 hover:text-nthmain hover:underline">
+                            <x-ikon name="map-pin" class="size-3.5 shrink-0" /> {{ $j['venue'] }}<span class="sr-only"> (Google Maps, tab baru)</span>
+                          </a>
+                        @endif
+                      </div>
+                      @if ($j['selesai'] || $j['menunggu'])
+                        <div class="mt-2 flex flex-wrap items-center gap-2 sm:mt-0 sm:max-w-[45%] sm:shrink-0 sm:flex-col sm:items-end sm:text-right">
+                          @if ($j['selesai'])
+                            <p class="inline-flex items-center gap-1.5 text-sm font-semibold text-tinta">
+                              @isset($ikonHasil[$j['kelompok']])
+                                <x-ikon :name="$ikonHasil[$j['kelompok']][0]" class="size-4 shrink-0 {{ $ikonHasil[$j['kelompok']][1] }}" />
+                              @endisset
+                              {{ $j['hasil'] }}
+                            </p>
+                            @if ($j['medali'] && isset($paletMedali[$j['medali']]))
+                              <span class="inline-flex items-center gap-1 rounded-full bg-gradient-to-b px-2.5 py-0.5 text-xs font-semibold ring-1 ring-black/5 {{ $paletMedali[$j['medali']]['gradien'] }} {{ $paletMedali[$j['medali']]['teks'] }}">
+                                <x-ikon name="medal" class="size-3.5" /> {{ $paletMedali[$j['medali']]['label'] }}
+                              </span>
+                            @endif
+                          @else
+                            <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">Menunggu hasil</span>
+                          @endif
+                        </div>
+                      @endif
+                    </div>
+                  </li>
+                @endforeach
+              </ol>
+            </div>
+          @empty
+            <div class="rounded-[2rem] bg-white px-6 py-10 text-center ring-1 ring-black/5 lg:py-14">
+              <span class="mx-auto flex size-14 items-center justify-center rounded-2xl bg-krem text-nthmain"><x-ikon name="search" class="size-6" /></span>
+              <p class="mt-4 text-balance text-lg font-semibold">Tidak ada pertandingan yang cocok</p>
+              @if ($hariAktif !== 'semua' && $cocok->isNotEmpty())
+                <p class="mt-1 text-slate-600">Ada {{ $cocok->count() }} pertandingan yang cocok di hari lain.</p>
+                <button type="button" wire:click="$set('hari', 'semua')" class="mt-5 {{ $kelasTombol }} bg-main text-white hover:bg-nthmain">Tampilkan semua hari</button>
+              @else
+                <p class="mt-1 text-slate-600">Coba nama atlet lain, cabang olahraga, atau nama venue.</p>
+                <button type="button" wire:click="hapusSaringan" class="mt-5 {{ $kelasTombol }} bg-main text-white hover:bg-nthmain">Hapus saringan</button>
+              @endif
+            </div>
+          @endforelse
+        </div>
+      @endif
+    </section>
+  </x-kendari-kita.kerangka>
+</div>

@@ -3,59 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\DokumenIPKD;
-use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
-use Inertia\Inertia;
 
+/** Unduhan dokumen IPKD (halaman daftar & detail ada di app/Livewire/Pages). */
 class IPKDController extends Controller
 {
-  /**
-   * Display a listing of the resource.
-   */
-  public function index(Request $request, $tahun)
+  /** Unduh lampiran dokumen IPKD. `$kode` = kode samaran (App\Support\Samaran); ID angka dari tautan lama dialihkan. */
+  public function download(string $kode)
   {
-    abort_if(!is_numeric($tahun), 404);
-    $search = $request->input('search');
-
-    $query = \App\Models\DokumenIPKD::where('tahun_pelaporan', $tahun)
-      ->orderBy('tgl_publish', 'desc');
-
-    if ($search) {
-      $query->where('judul', 'like', "%{$search}%");
+    [$data, $lama] = DokumenIPKD::dariTautan($kode);
+    if ($lama) {
+      return redirect()->route('download-ipkd', $data->kodeSamaran(), 301);
     }
 
-    return Inertia::render('IPKD', [
-      'title'          => 'Dokumen Pelaporan IPKD ' . $tahun,
-      'data'           => $query->paginate(20)->appends(['search' => $search]),
-      'filters'        => ['search' => $search],
-      'tahun'          => $tahun,
-    ]);
-  }
-
-
-  /**
-   * Display the specified data.
-   */
-  public function show($id)
-  {
-    $data = DokumenIPKD::findOrFail($id);
-    $isArchive = preg_match('/\.(zip|rar)$/i', $data->lampiran);
-
-    return Inertia::render('IPKDDetail', [
-      'tahun'     => Carbon::parse($data->tgl_publish)->format('Y'),
-      'data'      => $data,
-      'isArchive' => $isArchive,
-    ]);
-  }
-
-
-  /**
-   * Download the specified resource from storage.
-   */
-  public function download($id)
-  {
-    $data = DokumenIPKD::findOrFail($id);
+    // Berkas belum diunggah / fisiknya tidak ada: kembali ke halaman detail (yang menjelaskannya), bukan galat 500.
+    if (! $data->lampiran || ! Storage::disk('public')->exists($data->lampiran)) {
+      return redirect()->route('ipkd-detail', $data->kodeSamaran());
+    }
 
     if ($data->lampiran) {
       $extension = pathinfo($data->lampiran, PATHINFO_EXTENSION);

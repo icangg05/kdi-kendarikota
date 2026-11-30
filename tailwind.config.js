@@ -1,11 +1,5 @@
 import defaultTheme from "tailwindcss/defaultTheme";
 
-const svgToDataUri = require("mini-svg-data-uri");
-
-const {
-  default: flattenColorPalette,
-} = require("tailwindcss/lib/util/flattenColorPalette");
-
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
@@ -13,7 +7,10 @@ export default {
     "./vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php",
     "./storage/framework/views/*.php",
     "./resources/views/**/*.blade.php",
-    "./resources/js/**/*.tsx",
+    "./resources/js/**/*.js",
+    "./app/Livewire/**/*.php",
+    "./app/Support/**/*.php",
+    "./config/menu.php",
   ],
 
   theme: {
@@ -26,48 +23,20 @@ export default {
         },
       },
       animation: {
-        first: "moveVertical 30s ease infinite",
-        second: "moveInCircle 20s reverse infinite",
-        third: "moveInCircle 40s linear infinite",
-        fourth: "moveHorizontal 40s ease infinite",
-        fifth: "moveInCircle 20s ease infinite",
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         marquee: "marquee 30s linear infinite",
+        muncul: "muncul 0.8s ease-out both",
+        kedip: "kedip 1.6s ease-in-out infinite",
       },
       keyframes: {
-        moveHorizontal: {
-          "0%": {
-            transform: "translateX(-50%) translateY(-10%)",
-          },
-          "50%": {
-            transform: "translateX(50%) translateY(10%)",
-          },
-          "100%": {
-            transform: "translateX(-50%) translateY(-10%)",
-          },
+        muncul: {
+          from: { opacity: "0", transform: "translateY(6px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
         },
-        moveInCircle: {
-          "0%": {
-            transform: "rotate(0deg)",
-          },
-          "50%": {
-            transform: "rotate(180deg)",
-          },
-          "100%": {
-            transform: "rotate(360deg)",
-          },
-        },
-        moveVertical: {
-          "0%": {
-            transform: "translateY(-50%)",
-          },
-          "50%": {
-            transform: "translateY(50%)",
-          },
-          "100%": {
-            transform: "translateY(-50%)",
-          },
+        kedip: {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0" },
         },
         "accordion-down": {
           from: {
@@ -85,9 +54,10 @@ export default {
             height: "0",
           },
         },
+        // Isi marquee digandakan (lihat components/public/marquee): geser setengah lebar = satu putaran mulus.
         marquee: {
-          "0%": { transform: "translateX(100%)" },
-          "100%": { transform: "translateX(-100%)" },
+          "0%": { transform: "translateX(0)" },
+          "100%": { transform: "translateX(-50%)" },
         },
       },
       container: {
@@ -105,11 +75,11 @@ export default {
         xl: "1400px",
         "2xl": "1580px",
       },
+      // Satu font untuk seluruh situs publik: Exo 2 (di-host sendiri, lihat resources/css/app.css).
       fontFamily: {
-        sans: ["Figtree", ...defaultTheme.fontFamily.sans],
-        sen: "Sen",
-        mulish: "Mulish",
-        dmsans: "DM Sans",
+        sans: ['"Exo 2"', ...defaultTheme.fontFamily.sans],
+        // Aksen serif miring untuk kata penekanan di judul (beranda, navbar, footer). Hanya file italic latin.
+        aksen: ['"Instrument Serif"', "Georgia", "serif"],
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -119,6 +89,10 @@ export default {
       colors: {
         main: "#173454",
         nthmain: "#1A5590",
+        // Palet tampilan baru (beranda, navbar, footer): dasar krem, tinta hampir hitam, merah darurat 112.
+        krem: { DEFAULT: "#F5F3EE", tua: "#ECE8DF" },
+        tinta: { DEFAULT: "#14161B" },
+        darurat: "#E0393B",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -163,42 +137,9 @@ export default {
     },
   },
 
+  // Plugin bg-grid/bg-dot dan variabel CSS untuk setiap warna (sisa efek UI-kit) dihapus: tidak dipakai lagi.
   plugins: [
     require("@tailwindcss/typography"),
-    addVariablesForColors,
     require("tailwindcss-animate"),
-    function ({ matchUtilities, theme }) {
-      matchUtilities(
-        {
-          "bg-grid": (value) => ({
-            backgroundImage: `url("${svgToDataUri(
-              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="${value}"><path d="M0 .5H31.5V32"/></svg>`
-            )}")`,
-          }),
-          "bg-grid-small": (value) => ({
-            backgroundImage: `url("${svgToDataUri(
-              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="8" height="8" fill="none" stroke="${value}"><path d="M0 .5H31.5V32"/></svg>`
-            )}")`,
-          }),
-          "bg-dot": (value) => ({
-            backgroundImage: `url("${svgToDataUri(
-              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="16" height="16" fill="none"><circle fill="${value}" id="pattern-circle" cx="10" cy="10" r="1.6257413380501518"></circle></svg>`
-            )}")`,
-          }),
-        },
-        { values: flattenColorPalette(theme("backgroundColor")), type: "color" }
-      );
-    },
   ],
 };
-
-function addVariablesForColors({ addBase, theme }) {
-  let allColors = flattenColorPalette(theme("colors"));
-  let newVars = Object.fromEntries(
-    Object.entries(allColors).map(([key, val]) => [`--${key}`, val])
-  );
-
-  addBase({
-    ":root": newVars,
-  });
-}

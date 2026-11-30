@@ -1,8 +1,83 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Mulish:ital,wght@0,200..1000;1,200..1000&family=Sen:wght@400..800&display=swap");
+/* Exo 2 di-host sendiri (font variabel, satu file per subset melayani semua ketebalan 100-900).
+   Menggantikan @import Google Fonts yang menahan tampilan halaman sampai CSS font selesai diunduh. */
+@font-face {
+  font-family: "Exo 2";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/exo-2/exo-2-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Exo 2";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/exo-2/exo-2-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Instrument Serif italic (±22 KB): aksen kata penekanan di judul (class font-aksen). Hanya subset latin. */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif/instrument-serif-latin-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Scrollbar ramping ala shadcn/ui untuk seluruh situs publik: track transparan, thumb abu tipis membulat
+   (border transparan + background-clip membuatnya tampak 6px), lebih gelap saat diarahkan.
+   Chrome/Edge/Safari memakai ::-webkit-scrollbar. Jangan beri elemen `scrollbar-width`/`scrollbar-color`: di Chrome 121+
+   properti standar itu menonaktifkan gaya ini untuk elemen tersebut. Firefox (tanpa ::-webkit-scrollbar) memakai
+   properti standar di blok @supports. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: rgb(148 163 184 / 0.45);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(100 116 139 / 0.65);
+}
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(148 163 184 / 0.55) transparent;
+  }
+}
+
+/* Permukaan bawaan browser ikut palet portal: seleksi teks biru lembut, caret biru, cincin fokus keyboard biru
+   (di latar navy, kelas focus-visible:outline-white mengganti warnanya), garis bawah tautan tidak menempel huruf. */
+::selection {
+  background-color: rgb(26 85 144 / 0.22);
+}
+input,
+textarea {
+  caret-color: theme("colors.nthmain");
+}
+:focus-visible {
+  outline: 2px solid theme("colors.nthmain");
+  outline-offset: 2px;
+}
+a {
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: from-font;
+}
 
 @layer base {
   :root {
@@ -69,6 +144,35 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Permukaan bawaan browser ikut palet kota (navy). */
+  html {
+    accent-color: theme("colors.nthmain");
+  }
+
+  ::selection {
+    background-color: rgb(26 85 144 / 0.2);
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.nthmain");
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  /* Judul tidak menyisakan satu kata di baris terakhir. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
 }
 
 @layer utilities {
@@ -92,60 +196,150 @@
   }
 }
 
-/* Custom scrollbar elegan */
-.scrollbar-elegant::-webkit-scrollbar {
-  width: 8px;
-}
-
-.scrollbar-elegant::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  /* warna track */
-  border-radius: 10px;
-}
-
-.scrollbar-elegant::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  /* warna thumb */
-  border-radius: 10px;
-}
-
-.scrollbar-elegant::-webkit-scrollbar-thumb:hover {
-  background: #a0a0a0;
-  /* hover */
-}
-
-
 .bline {
   @apply border border-red-500;
-}
-
-.nav__link {
-  @apply hover:text-[#2A609C] text-sm font-semibold;
 }
 
 .p-text {
   @apply px-4 lg:px-0;
 }
 
-/* Gaya scrollbar untuk browser berbasis WebKit (Chrome, Safari, Edge) */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px;
-  /* Lebar scrollbar */
+/* Kelas lama .custom-scrollbar / .scrollbar-elegant (halaman perangkat daerah, cek keberatan) kini memakai
+   scrollbar global di atas; nama kelasnya dibiarkan di view tanpa gaya tambahan. */
+
+/* Widget GPR Komdigi (skrip resmi, components/beranda/berita-komdigi). CSS bawaannya memakai !important dan dimuat
+   belakangan, jadi penimpa di sini diberi spesifisitas lebih (.widget-gpr #id). Header/footer bergambar disembunyikan:
+   gambarnya dari server pihak ketiga dan sering gagal, menyisakan blok ungu kosong. Tinggi mengikuti kartu induk. */
+.widget-gpr #gpr-kominfo-widget-container {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-width: none !important;
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+.widget-gpr #gpr-kominfo-widget-header,
+.widget-gpr #gpr-kominfo-widget-footer {
+  display: none !important;
+}
+.widget-gpr #gpr-kominfo-widget-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 1rem !important;
+  border-radius: 0 !important;
+}
+.widget-gpr #gpr-kominfo-widget-list {
+  height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+}
+.widget-gpr li.gpr-kominfo-widget-list-item {
+  font-family: inherit !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+  background: none !important;
+  padding: 0.85rem 0 !important;
+  border-bottom: 1px solid rgb(0 0 0 / 0.06) !important;
+}
+.widget-gpr li.gpr-kominfo-widget-list-item:last-child {
+  border-bottom: 0 !important;
+}
+/* Kategori dan tanggal bawaannya 9,8–11 px, terlalu kecil dibaca di ponsel. */
+.widget-gpr li.gpr-kominfo-widget-list-item small {
+  font-size: 12px !important;
+  color: rgb(100 116 139) !important;
+}
+.widget-gpr li.gpr-kominfo-widget-list-item small b {
+  color: theme("colors.nthmain") !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 11px !important;
+}
+.widget-gpr li.gpr-kominfo-widget-list-item a {
+  display: block;
+  margin-top: 0.15rem;
+  font-weight: 600;
+  color: theme("colors.tinta.DEFAULT") !important;
+}
+.widget-gpr li.gpr-kominfo-widget-list-item a:hover {
+  color: theme("colors.nthmain") !important;
+  text-decoration: underline !important;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  /* Warna track scrollbar */
-  border-radius: 4px;
+/* Google Translate (pilihan ID/EN di navbar): sembunyikan bilah, tooltip, dan sorotan bawaannya,
+   serta geser 40px yang dipasang Google pada <body>. */
+body > .skiptranslate,
+.goog-te-banner-frame,
+#goog-gt-tt,
+.goog-te-balloon-frame,
+.VIpgJd-ZVi9od-ORHb-OEVmcd,
+.VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
+  display: none !important;
+}
+body {
+  top: 0 !important;
+}
+.goog-text-highlight {
+  background: none !important;
+  box-shadow: none !important;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #c6c6c6;
-  /* Warna thumb scrollbar */
-  border-radius: 4px;
+/* Elemen Alpine yang belum siap disembunyikan dulu agar tidak berkedip. */
+[x-cloak] {
+  display: none !important;
 }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #b6b6b6;
-  /* Warna thumb scrollbar saat dihover */
+/* ---------------------------------------------------------------------------
+ * Panel Aksesibilitas (components/public/alat-bantu). Atribut data-* di <html>
+ * dipasang window.terapkanAksesibilitas (layout) dan Alpine "aksesibilitas" (app.js).
+ * Ukuran teks memakai font-size <html>: semua ukuran rem ikut membesar.
+ * ------------------------------------------------------------------------- */
+
+/* Filter di <html> tidak mengubah posisi elemen fixed (navbar, tombol melayang). */
+html[data-kontras] { filter: contrast(1.35); }
+html[data-abu] { filter: grayscale(1); }
+html[data-kontras][data-abu] { filter: grayscale(1) contrast(1.35); }
+
+/* Nilai uji WCAG 1.4.12 (spasi teks). Panel dan tombolnya dikecualikan supaya tidak pecah baris. */
+html[data-renggang] body :not([data-alat-bantu], [data-alat-bantu] *) {
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+  line-height: 1.8 !important;
+}
+
+/* Garis putus-putus memakai warna teks tautan itu sendiri, jadi selalu kontras dengan latarnya. */
+html[data-sorot-tautan] body a:not([data-alat-bantu] *) {
+  outline: 2px dashed currentColor !important;
+  outline-offset: 2px;
+  text-decoration: underline !important;
+}
+
+/* Jam hero: titik dua berkedip seirama detik (lihat Alpine jamWita). */
+.jam-titik { animation: jam-kedip 1s steps(1, end) infinite; }
+@keyframes jam-kedip { 0% { opacity: 1; } 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .jam-titik { animation: none; } }
+
+html[data-henti-animasi] *,
+html[data-henti-animasi] *::before,
+html[data-henti-animasi] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* Teks berjalan diam: salinan kedua disembunyikan, isinya terbungkus (sama dengan prefers-reduced-motion). */
+html[data-henti-animasi] [data-marquee-jalur] { width: auto; padding-inline: 1rem; }
+html[data-henti-animasi] [data-marquee-salinan] { display: none; }
+html[data-henti-animasi] [data-marquee-isi] { flex-wrap: wrap; row-gap: 0.25rem; }
+html[data-henti-animasi] [data-marquee-isi] > span { white-space: normal; padding-left: 0; padding-right: 1.5rem; }
+html[data-henti-animasi] [data-marquee-isi] > [aria-hidden] { display: none; }
+
+/* Penanda bagian yang akan dibaca saat "Baca dengan ketukan" aktif; selektornya sama dengan app.js. */
+html[data-baca-klik] body :is(p, h1, h2, h3, h4, h5, h6, li, dt, dd, td, th, figcaption, blockquote, label, a, button):not([data-alat-bantu] *):hover {
+  outline: 2px solid theme("colors.nthmain");
+  outline-offset: 2px;
+  cursor: pointer;
 }

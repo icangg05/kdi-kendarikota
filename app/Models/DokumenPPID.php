@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KodeSamaran;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 class DokumenPPID extends Model
 {
+  use KodeSamaran;
+
   protected $table = 'dokumen_ppid';
   protected $guarded = [''];
 

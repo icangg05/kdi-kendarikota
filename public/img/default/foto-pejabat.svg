@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 600" width="480" height="600">
+  <!-- Foto pejabat default (4:5): siluet lembut di atas gradasi putih-krem, palet portal. -->
+  <defs><linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECE8DF"/></linearGradient></defs>
+  <rect width="480" height="600" fill="url(#l)"/>
+  <circle cx="240" cy="228" r="88" fill="#173454" opacity=".13"/>
+  <path d="M64 600c10-118 82-186 176-186s166 68 176 186Z" fill="#173454" opacity=".13"/>
+  <path d="M210 418l30 54 30-54Z" fill="#FFFFFF" opacity=".85"/>
+  <path d="M234 432l6 66 6-66Z" fill="#1A5590" opacity=".3"/>
+</svg>

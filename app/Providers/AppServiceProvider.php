@@ -12,7 +12,12 @@ use App\Observers\InfografisObserver;
 use App\Observers\PejabatObserver;
 use App\Observers\SliderObserver;
 use App\Observers\TwibbonObserver;
-use Illuminate\Support\Facades\Vite;
+use App\Support\PenandaImpor;
+use App\Support\PesanUkuranBerkas;
+use App\Support\PortalData;
+use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\NoPendingMigrations;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,7 +27,8 @@ class AppServiceProvider extends ServiceProvider
    */
   public function register(): void
   {
-    //
+    // Data bersama situs publik (navbar, footer, dll): satu instance per request.
+    $this->app->scoped(PortalData::class);
   }
 
   /**
@@ -30,14 +36,30 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot(): void
   {
-    Vite::prefetch(concurrency: 3);
+    // Vite::prefetch() sengaja tidak dipakai: satu-satunya chunk dinamis adalah fabric (±94 KB gzip,
+    // generator twibbon) yang dimuat saat generator terlihat. Prefetch akan mengunduhnya di setiap
+    // kunjungan dan menghabiskan kuota data warga yang tidak memakai twibbon.
+
+    // Gambar yang diunggah lewat panel admin dikompres ke WebP di App\Livewire\Admin\Concerns\SimpanBerkas (KompresGambar).
+
+    // Pesan validasi ukuran berkas memakai MB ("tidak boleh lebih dari 1 MB"), bukan kilobyte.
+    PesanUkuranBerkas::daftarkan();
 
     // Sapu sisa upload PHP tiap ada aktivitas Livewire (buka form, klik, upload).
     // ponytail: nebeng request, bukan cron — kita tidak punya akses ke server.
     // Pindahkan ke Schedule kalau nanti cron di server sudah benar-benar jalan.
-    if (request()->is('livewire/*')) {
+    // Livewire 3 memakai /livewire/..., Livewire 4 memakai /livewire-{hash}/...
+    if (request()->is('livewire/*', 'livewire-*/*')) {
       self::sweepStaleUploadTemps(sys_get_temp_dir());
     }
+
+    // Impor database dari panel admin memasang penanda sampai migrasi dijalankan manual; begitu `migrate` selesai tanpa
+    // sisa migrasi tertunda, penanda dilepas dan situs kembali normal (lihat App\Support\PenandaImpor).
+    Event::listen([MigrationsEnded::class, NoPendingMigrations::class], function () {
+      if (PenandaImpor::ada() && PenandaImpor::migrasiTertunda() === []) {
+        PenandaImpor::hapus();
+      }
+    });
 
     Pejabat::observe(PejabatObserver::class);
     Aplikasi::observe(AplikasiObserver::class);

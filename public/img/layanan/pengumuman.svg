@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" preserveAspectRatio="xMidYMid slice">
+  <!-- Pengumuman: dua corong pengeras suara di tiang, gelombang bunyi, awan. Ilustrasi datar palet portal. -->
+  <rect width="960" height="720" fill="#E3ECF7"/>
+  <g transform="translate(0 -36)">
+  <circle cx="780" cy="120" r="230" fill="#D2E0F1"/>
+  <circle cx="150" cy="560" r="210" fill="#D9E5F4"/>
+  <g fill="#FFFFFF">
+    <path d="M168 150a44 44 0 0 1 84-14 34 34 0 0 1 52 30H150a22 22 0 0 1 18-16Z"/>
+    <path d="M640 78a36 36 0 0 1 70-10 28 28 0 0 1 42 24H626a18 18 0 0 1 14-14Z"/>
+  </g>
+  <rect x="452" y="150" width="28" height="600" rx="8" fill="#173454"/>
+  <rect x="440" y="196" width="52" height="22" rx="6" fill="#E4B43F"/>
+  <rect x="440" y="336" width="52" height="22" rx="6" fill="#E4B43F"/>
+  <path d="M486 196 652 128V332L486 264Z" fill="#FFFFFF"/>
+  <path d="M486 196 652 128V170L486 220Z" fill="#ECE8DF"/>
+  <ellipse cx="652" cy="230" rx="28" ry="104" fill="#1A5590"/>
+  <ellipse cx="656" cy="230" rx="16" ry="80" fill="#173454"/>
+  <path d="M446 334 282 270V470L446 402Z" fill="#FFFFFF"/>
+  <path d="M446 334 282 270V312L446 360Z" fill="#ECE8DF"/>
+  <ellipse cx="282" cy="370" rx="26" ry="100" fill="#1A5590"/>
+  <ellipse cx="278" cy="370" rx="15" ry="77" fill="#173454"/>
+  <g fill="none" stroke="#E0393B" stroke-width="14" stroke-linecap="round">
+    <path d="M708 196a50 50 0 0 1 0 68"/>
+    <path d="M736 168a90 90 0 0 1 0 124" opacity=".6"/>
+  </g>
+  <g fill="none" stroke="#E0393B" stroke-width="12" stroke-linecap="round" opacity=".55">
+    <path d="M228 340a46 46 0 0 0 0 60"/>
+  </g>
+  <g fill="#E4B43F">
+    <circle cx="560" cy="430" r="9"/><circle cx="352" cy="214" r="7"/><circle cx="742" cy="380" r="6"/>
+  </g>
+  </g>
+</svg>
