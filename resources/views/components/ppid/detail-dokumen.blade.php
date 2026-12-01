@@ -84,8 +84,9 @@
   @endif
 
   @if ($gambar)
+    {{-- Pratinjau memakai versi kecil WebP; berkas asli baru diunduh saat gambar diklik (tab baru). --}}
     <a href="{{ asset('storage/' . $lampiran) }}" target="_blank" rel="noopener" class="mt-6 block overflow-hidden rounded-2xl bg-krem-tua ring-1 ring-black/5">
-      <img src="{{ asset('storage/' . $lampiran) }}" alt="Pratinjau {{ $judul }}" loading="lazy" class="max-h-[75vh] w-full object-contain" />
+      <img src="{{ \App\Support\Gambar::kecil($lampiran, 1280) ?? asset('storage/' . $lampiran) }}" alt="Pratinjau {{ $judul }}" loading="lazy" decoding="async" class="max-h-[75vh] w-full object-contain" />
       <span class="sr-only">(buka gambar di tab baru)</span>
     </a>
   @endif

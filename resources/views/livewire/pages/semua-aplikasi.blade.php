@@ -1,6 +1,6 @@
 {{-- Aplikasi layanan (/aplikasi, menu Direktori) dalam dunia beranda: kerangka setinggi halaman Direktori lain (bukan
      ringkas, supaya hero tidak melompat saat berpindah pil) dengan pil Direktori, pencarian
-     pil dengan jumlah hasil, kisi kartu 3 kolom × 5 baris per halaman (<x-public.kartu-aplikasi>: logo, nama, deskripsi
+     pil dengan jumlah hasil, kisi kartu 3 kolom × 7 baris per halaman (<x-public.kartu-aplikasi>: logo, nama, deskripsi
      singkat), paginasi ringkas, keadaan kosong & tanpa hasil. Seksi "Aplikasi layanan" bawaan kerangka dimatikan karena
      halaman ini sendiri daftarnya. --}}
 @inject('portal', 'App\Support\PortalData')

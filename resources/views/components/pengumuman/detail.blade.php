@@ -1,9 +1,11 @@
-@props(['item', 'buka' => 'detail'])
+@props(['item', 'buka' => 'detail', 'malas' => true])
 
 {{-- Modal "Detail pengumuman": gambar (poster utuh, atau gambar bawaan pengumuman), tanggal, sumber, deskripsi lengkap
      dari editor teks admin, lalu tombol buka dokumen. Taruh di dalam elemen x-data yang punya variabel `buka` (bawaan
      "detail"); tombol pembukanya cukup x-on:click="detail = true". Dipakai di beranda (tab Pengumuman di seksi Warta)
-     dan halaman Pengumuman. --}}
+     dan halaman Pengumuman.
+     `malas` (bawaan aktif): isi modal baru dibuat saat pertama dibuka (lihat <x-dialog>); matikan bila elemen yang sama
+     bisa berganti pengumuman lewat morph Livewire (mis. sorotan halaman Pengumuman yang mengikuti filter). --}}
 @use('App\Support\Gambar')
 @use('App\Support\Tautan')
 @use('App\Support\Teks')
@@ -17,7 +19,7 @@
 @endphp
 
 {{-- Tombol tutup (anak terakhir dialog) diberi latar bulat putih agar tetap terlihat di atas gambar yang gelap. --}}
-<x-dialog :buka="$buka" :judul="'judul-' . $id" lebar="max-w-2xl"
+<x-dialog :buka="$buka" :malas="$malas" :judul="'judul-' . $id" lebar="max-w-2xl"
   class="!gap-0 max-h-[92dvh] overflow-y-auto !border-0 !p-0 text-slate-900 sm:!rounded-[2rem] [&>button:last-child]:right-3 [&>button:last-child]:top-3 [&>button:last-child]:bg-white/90 [&>button:last-child]:text-tinta [&>button:last-child]:opacity-100 [&>button:last-child]:shadow-md [&>button:last-child]:backdrop-blur-sm [&>button:last-child:hover]:bg-white">
   @if (Gambar::ada($item->gambar))
     {{-- Poster sering memuat teks penting: ditampilkan utuh (tidak dipotong), setinggi-tingginya 60% layar. --}}

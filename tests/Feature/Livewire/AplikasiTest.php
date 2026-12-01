@@ -13,7 +13,7 @@ class AplikasiTest extends TestCase
 {
   use DatabaseTransactions;
 
-  public function test_alamat_lama_dialihkan_dan_aplikasi_tampil_15_per_halaman_di_menu_direktori(): void
+  public function test_alamat_lama_dialihkan_dan_aplikasi_tampil_21_per_halaman_di_menu_direktori(): void
   {
     $this->get('/all-sub-domain')->assertRedirect('/aplikasi')->assertStatus(301);
 
@@ -21,9 +21,9 @@ class AplikasiTest extends TestCase
     $html = $this->get('/aplikasi')->assertOk()->assertSee('Aplikasi Layanan')->assertSee("$semua")->getContent();
     $this->assertStringNotContainsString('tesktur.jpg', $html);
 
-    // 5 baris × 3 kolom per halaman, paginasi ringkas.
-    Livewire::test(SemuaAplikasi::class)->assertViewHas('aplikasi', fn ($p) => $p->perPage() === SemuaAplikasi::PER_HALAMAN && $p->count() === min(15, $semua));
-    if ($semua > 15) {
+    // 7 baris × 3 kolom per halaman, paginasi ringkas.
+    Livewire::test(SemuaAplikasi::class)->assertViewHas('aplikasi', fn ($p) => $p->perPage() === 21 && $p->count() === min(21, $semua));
+    if ($semua > 21) {
       $this->assertStringContainsString('Navigasi halaman', $html);
     }
 

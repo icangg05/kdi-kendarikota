@@ -144,7 +144,8 @@
                   <x-ikon name="book-open" class="size-4" /> Selengkapnya<span class="sr-only"> {{ $namaSorotan }}</span>
                 </button>
               </div>
-              <x-agenda.detail :item="$sorotan" />
+              {{-- Sorotan berganti mengikuti filter (morph Livewire pada elemen yang sama): isi modal tidak dibuat malas. --}}
+              <x-agenda.detail :item="$sorotan" :malas="false" />
             </div>
           </article>
         </section>

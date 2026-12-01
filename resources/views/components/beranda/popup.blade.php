@@ -23,18 +23,22 @@
         {{-- Judul (isi gambar) untuk pembaca layar; gambarnya sendiri dekoratif supaya tidak dibacakan dua kali. --}}
         <h2 id="popup-beranda-judul" class="sr-only">{{ $popup->judul }}</h2>
 
-        <div class="relative overflow-hidden rounded-[28px] bg-white shadow-[0_24px_56px_-24px_rgba(23,52,84,0.45)]">
-          {{-- Tombol tutup lebih dulu di urutan fokus; area tekan 44px. --}}
-          <button type="button" x-on:click="buka = false" aria-label="Tutup"
-            class="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full bg-tinta/60 text-white backdrop-blur transition hover:bg-tinta/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-            <x-ikon name="x" class="size-5" />
-          </button>
+        {{-- Tombol tutup di atas pojok kanan gambar, di luar poster supaya tidak menutupi isinya; lebih dulu di urutan
+             fokus; area tekan 44px. Gayanya sama dengan tombol "Lihat selengkapnya". --}}
+        <button type="button" x-on:click="buka = false" aria-label="Tutup"
+          class="flex size-11 shrink-0 items-center justify-center self-end rounded-full bg-white text-main transition hover:bg-krem focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+          <x-ikon name="x" class="size-5" />
+        </button>
 
+        <div class="relative overflow-hidden rounded-[28px] bg-white shadow-[0_24px_56px_-24px_rgba(23,52,84,0.45)]">
           @if (filled($popup->tautan))
             <a href="{{ $popup->tautan }}" {!! $atributTautan !!} class="block focus-visible:outline-none" tabindex="-1" aria-hidden="true">
           @endif
-          <img src="{{ \App\Support\Gambar::url($popup->gambar, 'sampul') }}" alt=""
-            class="block h-auto w-auto max-w-full max-h-[min(calc(100dvh_-_9rem),46rem)]">
+          {{-- 12.5rem = jarak tepi layar + tombol tutup + tombol "Lihat selengkapnya" + dua celah, dengan sedikit sisa.
+               Versi WebP 1200px: tampilan paling besar sekitar 590×736 (46rem), cukup tajam di layar 2x; berkas asli
+               (bisa 1920×2400, ±200 KB) tidak ikut diunduh saat beranda dibuka. --}}
+          <img src="{{ \App\Support\Gambar::kecil($popup->gambar, 1200, 'sampul') }}" alt="" decoding="async"
+            class="block h-auto w-auto max-w-full max-h-[min(calc(100dvh_-_12.5rem),46rem)]">
           @if (filled($popup->tautan))
             </a>
           @endif

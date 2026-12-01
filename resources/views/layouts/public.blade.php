@@ -157,13 +157,32 @@
   @vite(['resources/css/app.css', 'resources/js/app.js'])
   @livewireStyles
 
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CS7XK655WV"></script>
+  {{-- Google tag (gtag.js). Antrean gtag() langsung ada (waktu kunjungan dicatat sejak awal dan event dari halaman tidak
+       hilang), tetapi skripnya (±180 KB, ±300 ms kerja CPU di ponsel) baru diunduh begitu pengunjung berinteraksi
+       (sentuh, gulir, klik, ketik), atau paling lambat ±5 detik setelah halaman selesai dimuat saat peramban senggang,
+       supaya tidak berebut jaringan dan CPU dengan isi halaman selama halaman disiapkan. Konsekuensinya: kunjungan yang
+       ditutup dalam beberapa detik tanpa interaksi apa pun tidak tercatat. Penanda di window mencegah skrip dimuat dua kali
+       bila wire:navigate menjalankan ulang blok ini. --}}
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-CS7XK655WV');
+    (() => {
+      const interaksi = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+      const muat = () => {
+        interaksi.forEach((e) => removeEventListener(e, muat));
+        if (window.__gtagDimuat) return;
+        window.__gtagDimuat = true;
+        const skrip = document.createElement('script');
+        skrip.async = true;
+        skrip.src = 'https://www.googletagmanager.com/gtag/js?id=G-CS7XK655WV';
+        document.head.appendChild(skrip);
+      };
+      const nanti = () => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(muat, { timeout: 2000 }) : muat()), 5000);
+      document.readyState === 'complete' ? nanti() : addEventListener('load', nanti, { once: true });
+      interaksi.forEach((e) => addEventListener(e, muat, { once: true, passive: true }));
+    })();
   </script>
   @stack('head')
 </head>

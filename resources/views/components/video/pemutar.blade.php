@@ -4,7 +4,7 @@
      tanggal unggah, lalu kotak deskripsi yang terlipat tiga baris dengan tombol "Selengkapnya". Diisi oleh <x-video.kartu>
      lewat variabel Alpine induk: `putar` (ID YouTube), `judul`, `tanggal`, `deskripsi`. Iframe baru dibuat saat dibuka
      (x-if) dan dibuang saat ditutup, jadi suara ikut berhenti. --}}
-<x-dialog buka="putar" :judul="'judul-' . $id" lebar="max-w-4xl" class="!gap-0 max-h-[92dvh] overflow-y-auto !border-0 !p-0 text-slate-900">
+<x-dialog buka="putar" malas :judul="'judul-' . $id" lebar="max-w-4xl" class="!gap-0 max-h-[92dvh] overflow-y-auto !border-0 !p-0 text-slate-900">
   <div class="flex items-center justify-between gap-3 border-b px-5 py-3 pr-12">
     <p class="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Video kegiatan</p>
     <a :href="'https://www.youtube.com/watch?v=' + putar" target="_blank" rel="noopener"

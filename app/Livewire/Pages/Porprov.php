@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Pages;
 
+use App\Models\Popup;
+use App\Support\Gambar;
 use App\Support\Porprov as DataPorprov;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Url;
@@ -99,6 +101,10 @@ class Porprov extends Component
 
     $ringkasan = DataPorprov::ringkasan();
 
+    // Thumbnail saat tautan halaman ini dibagikan (WhatsApp dll.): poster popup beranda yang menautkan ke /porprov2026
+    // (permintaan Kabid Kominfo), ikut berganti bila poster diganti di /admin/popup. Tanpa popup: logo Pemkot (layout).
+    $popup = Popup::where('tautan', 'like', '%/porprov2026%')->latest('updated_at')->first();
+
     return view('livewire.pages.porprov', [
       'ringkasan'   => [...$ringkasan, 'klasemen' => DataPorprov::klasemen()],
       'fase'        => $fase,
@@ -113,7 +119,10 @@ class Porprov extends Component
       'tersaring'   => $cabor !== '' || $kata !== [] || $this->medali,
     ])
       ->title('Kontingen Kota Kendari · Porprov XV Sultra 2026')
-      ->layoutData(['description' => 'Klasemen perolehan medali, jadwal & hasil pertandingan Kontingen Kota Kendari, tuan rumah Porprov XV Sulawesi Tenggara 2026.']);
+      ->layoutData([
+        'description' => 'Klasemen perolehan medali, jadwal & hasil pertandingan Kontingen Kota Kendari, tuan rumah Porprov XV Sulawesi Tenggara 2026.',
+        'image'       => Gambar::pratinjauTautan($popup?->gambar),
+      ]);
   }
 
   /** "Tim Bola Voli Putri Kota Kendari" -> "Tim Bola Voli Putri" (seluruh halaman sudah tentang kontingen Kendari). */

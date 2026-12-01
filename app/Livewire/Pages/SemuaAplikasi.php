@@ -8,15 +8,15 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Aplikasi Layanan (/aplikasi; dulu /all-sub-domain; menu Direktori): kisi 3 kolom × 5 baris per halaman, urut menurut
+ * Aplikasi Layanan (/aplikasi; dulu /all-sub-domain; menu Direktori): kisi 3 kolom × 7 baris per halaman, urut menurut
  * urutan admin lalu nama, pencarian per kata pada nama, deskripsi singkat, dan alamat situs.
  */
 class SemuaAplikasi extends Component
 {
   use WithPublicPagination;
 
-  /** 5 baris × 3 kolom (desktop). */
-  public const PER_HALAMAN = 15;
+  /** 7 baris × 3 kolom (desktop). */
+  public const PER_HALAMAN = 21;
 
   #[Url(except: '')]
   public string $cari = '';

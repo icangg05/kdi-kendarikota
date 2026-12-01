@@ -50,7 +50,7 @@
         </button>
 
         {{-- Iframe baru dibuat saat dialog dibuka (x-if); referrerpolicy="origin": situs survei memeriksa asal = https://kendarikota.go.id. --}}
-        <x-dialog buka="survei" lebar="max-w-3xl" class="!gap-0 overflow-hidden !p-0 text-slate-900">
+        <x-dialog buka="survei" malas lebar="max-w-3xl" class="!gap-0 overflow-hidden !p-0 text-slate-900">
           <div class="flex items-center justify-between gap-3 border-b px-5 py-3 pr-12">
             <h2 class="text-base font-bold text-main">Survei Kepuasan Masyarakat</h2>
             <a href="{{ $urlSurvei }}" target="_blank" rel="noopener" referrerpolicy="origin"
@@ -141,7 +141,7 @@
                 class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white/10 px-4 text-white/85 transition hover:bg-white hover:text-main focus-visible:outline-white">
                 {{ config('menu.kotaku.label') }} <x-ikon name="layers" class="size-3.5" />
               </button>
-              <x-dialog buka="kotaku" lebar="max-w-lg" judul="judul-kotaku" class="!gap-0 overflow-hidden !p-0 text-slate-900">
+              <x-dialog buka="kotaku" malas lebar="max-w-lg" judul="judul-kotaku" class="!gap-0 overflow-hidden !p-0 text-slate-900">
                 <h2 id="judul-kotaku" class="border-b px-5 py-3 pr-12 text-base font-bold text-main">{{ config('menu.kotaku.label') }}</h2>
                 <div class="flex max-h-[70vh] flex-col space-y-3.5 overflow-y-auto px-5 py-4 text-sm">
                   @foreach (config('menu.kotaku.menu') as $item)

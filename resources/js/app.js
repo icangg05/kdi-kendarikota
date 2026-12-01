@@ -1,14 +1,12 @@
 // Entry JS situs publik (Livewire + Alpine). Alpine dibundel Livewire; komponen
 // Alpine didaftarkan di sini sebelum Livewire.start() (layout memakai @livewireScriptConfig).
 import { Livewire, Alpine } from "../../vendor/livewire/livewire/dist/livewire.esm";
-import Swiper from "swiper";
-import { Autoplay, EffectFade, Navigation } from "swiper/modules";
-import { Fancybox } from "@fancyapps/ui";
 
+// JS Swiper dimuat saat slider dipasang (resources/js/swiper.js); CSS-nya tetap di sini supaya slide pertama sudah
+// tertata sebelum JS berjalan.
 import "swiper/css";
 import "swiper/css/effect-fade";
 import "swiper/css/navigation";
-import "@fancyapps/ui/dist/fancybox/fancybox.css";
 
 import twibbon, { pembuatTwibbon } from "./twibbon";
 import { bukaModal, tutupModal, pasangModalKembali } from "./modal-kembali";
@@ -19,10 +17,14 @@ pasangModalKembali(Alpine, Livewire);
 /**
  * Opsi Fancybox bersama: tombol kembali menutup gambar yang diperbesar (lihat modal-kembali.js), bukan meninggalkan
  * halaman. Plugin Hash bawaan Fancybox dimatikan supaya tidak ikut mengubah riwayat.
+ * Gambar asli (sampai ±3000px / beberapa MB) hanya diunduh untuk slide yang sedang diperbesar: halaman hanya memuat
+ * thumbnail (Gambar::kecil), strip thumbnail lightbox memakai <img> pemicu yang sama, dan preload slide tetangga
+ * (bawaan Carousel: 1 di kiri-kanan) dimatikan supaya membuka satu gambar tidak ikut mengunduh gambar asli sebelahnya.
  */
 let urutFancybox = 0;
 const opsiFancybox = (opsi = {}) => ({
   ...opsi,
+  Carousel: { preload: 0, ...(opsi.Carousel ?? {}) },
   Hash: false,
   on: {
     ...(opsi.on ?? {}),
@@ -37,6 +39,59 @@ const opsiFancybox = (opsi = {}) => ({
     },
   },
 });
+
+/**
+ * Lightbox untuk [data-fancybox] di dalam `el`; mengembalikan fungsi pelepas (panggil di destroy()).
+ * Fancybox (JS ±45 KB gzip + CSS, resources/js/lightbox.js) tidak ikut bundel awal: mulai diunduh saat kursor/jari/fokus
+ * menyentuh pemicunya, jadi biasanya sudah siap saat diklik. Klik yang datang sebelum modul siap ditahan, lalu diulang
+ * setelah Fancybox terpasang (Fancybox sendiri juga memakai delegasi klik di `el`, jadi daftar yang berganti tetap jalan).
+ * Klik dengan Ctrl/Cmd/Shift/Alt atau tombol tengah dibiarkan ke peramban (buka gambar di tab baru). Modul gagal dimuat
+ * (mis. koneksi putus): gambar asli dibuka langsung.
+ */
+const PEMICU_LIGHTBOX = "[data-fancybox]";
+let modulLightbox = null;
+const muatLightbox = () => (modulLightbox ??= import("./lightbox").then((m) => m.Fancybox).catch((galat) => {
+  modulLightbox = null;
+  throw galat;
+}));
+
+const pasangLightbox = (el, opsi = {}) => {
+  let Fancybox = null;
+  let dilepas = false;
+  const siapkan = () =>
+    muatLightbox().then((fb) => {
+      if (!dilepas && !Fancybox) {
+        Fancybox = fb;
+        fb.bind(el, PEMICU_LIGHTBOX, opsiFancybox(opsi));
+      }
+    });
+  const pemicuDari = (e) => (e.target instanceof Element ? e.target.closest(PEMICU_LIGHTBOX) : null);
+  const dekat = (e) => {
+    if (!Fancybox && pemicuDari(e)) siapkan().catch(() => {});
+  };
+  const klik = (e) => {
+    if (Fancybox || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const pemicu = pemicuDari(e);
+    if (!pemicu || !el.contains(pemicu)) return;
+    e.preventDefault();
+    siapkan()
+      .then(() => !dilepas && pemicu.click())
+      .catch(() => pemicu.href && location.assign(pemicu.href));
+  };
+  el.addEventListener("pointerover", dekat, { passive: true });
+  el.addEventListener("touchstart", dekat, { passive: true });
+  el.addEventListener("focusin", dekat);
+  el.addEventListener("click", klik);
+
+  return () => {
+    dilepas = true;
+    el.removeEventListener("pointerover", dekat);
+    el.removeEventListener("touchstart", dekat);
+    el.removeEventListener("focusin", dekat);
+    el.removeEventListener("click", klik);
+    Fancybox?.unbind(el);
+  };
+};
 
 /**
  * Jam digital WITA (kartu jam di hero beranda): jam, menit, detik terpisah supaya bisa dihidupkan. Setiap detik berganti,
@@ -98,11 +153,26 @@ const setelahHalamanDimuat = (fn) =>
  * Opsi `bertahap: true`: gambar slide memakai data-src (kecuali slide pertama), lihat muatBertahap().
  * Autoplay tidak jalan selama gerak dikurangi (pengaturan perangkat atau panel aksesibilitas),
  * dan ikut berhenti/jalan lagi saat pilihan di panel diubah.
+ * JS Swiper dimuat terpisah (muatSwiper) dan dipasang begitu tiba; sampai saat itu slide pertama tampil apa adanya.
  */
+let modulSwiper = null;
+const muatSwiper = () => (modulSwiper ??= import("./swiper").catch((galat) => {
+  modulSwiper = null;
+  throw galat;
+}));
+
 Alpine.data("slider", (opsi = {}) => ({
   // Nomor slide aktif (mulai 1), untuk penanda "01 / 04" di hero beranda.
   posisi: 1,
   init() {
+    const { fancybox } = opsi;
+    if (fancybox) this.lepasLightbox = pasangLightbox(this.$el, fancybox === true ? {} : fancybox);
+    muatSwiper()
+      .then((modul) => !this.dilepas && this.pasangSwiper(modul))
+      .catch(() => {});
+  },
+
+  pasangSwiper({ Swiper, Autoplay, EffectFade, Navigation }) {
     const { fancybox, bertahap, ...opsiSwiper } = opsi;
     const kontainer = this.$refs.kontainer ?? this.$el;
     const navigasi = this.$refs.sebelum && this.$refs.berikut
@@ -128,11 +198,6 @@ Alpine.data("slider", (opsi = {}) => ({
     }
 
     if (bertahap) this.muatBertahap();
-
-    if (fancybox) {
-      this.fancybox = true;
-      Fancybox.bind(this.$el, "[data-fancybox]", opsiFancybox(fancybox === true ? {} : fancybox));
-    }
   },
 
   /**
@@ -167,9 +232,10 @@ Alpine.data("slider", (opsi = {}) => ({
     );
   },
   destroy() {
+    this.dilepas = true;
     if (this.aturGerak) window.removeEventListener("aksesibilitas:berubah", this.aturGerak);
     this.swiper?.destroy(true, true);
-    if (this.fancybox) Fancybox.unbind(this.$el);
+    this.lepasLightbox?.();
   },
 }));
 
@@ -314,13 +380,13 @@ document.addEventListener("livewire:navigating", (e) => {
   e.detail?.onSwap?.(() => window.terapkanAksesibilitas?.());
 });
 
-/** Lightbox untuk elemen [data-fancybox] di dalam komponen ini. */
+/** Lightbox untuk elemen [data-fancybox] di dalam komponen ini (Fancybox dimuat saat dibutuhkan, lihat pasangLightbox). */
 Alpine.data("galeri", (opsi = {}) => ({
   init() {
-    Fancybox.bind(this.$el, "[data-fancybox]", opsiFancybox(opsi));
+    this.lepasLightbox = pasangLightbox(this.$el, opsi);
   },
   destroy() {
-    Fancybox.unbind(this.$el);
+    this.lepasLightbox?.();
   },
 }));
 

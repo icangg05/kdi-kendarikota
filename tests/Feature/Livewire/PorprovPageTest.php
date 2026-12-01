@@ -3,11 +3,14 @@
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\Pages\Porprov as HalamanPorprov;
+use App\Models\Popup;
 use App\Models\PorprovJadwal;
 use App\Models\PorprovKontingen;
 use App\Support\Porprov;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -45,6 +48,20 @@ class PorprovPageTest extends TestCase
 
     \App\Models\Pengaturan::updateOrCreate(['slug' => 'porprov_tampil_beranda'], ['label' => 'Porprov: Tampil di Beranda', 'value' => '1']);
     $this->get('/')->assertOk()->assertSee($logo, false)->assertSee('alt="Logo Porprov XV Sultra 2026"', false);
+  }
+
+  /** Thumbnail saat tautan /porprov2026 dibagikan (og:image): poster popup yang menautkan ke halaman ini, sebagai JPEG persegi. */
+  public function test_thumbnail_tautan_memakai_poster_popup(): void
+  {
+    Storage::fake('public');
+    Storage::disk('public')->put('popup/uji.png', UploadedFile::fake()->image('uji.png', 1080, 1350)->getContent());
+    Popup::create(['judul' => 'Poster uji', 'gambar' => 'popup/uji.png', 'tautan' => '/porprov2026', 'aktif' => false]);
+
+    $halaman = $this->get('/porprov2026')->assertOk()->getContent();
+    $this->assertMatchesRegularExpression('#<meta property="og:image" content="[^"]+/storage/og/popup/uji\.jpg">#', $halaman);
+
+    $info = getimagesizefromstring(Storage::disk('public')->get('og/popup/uji.jpg'));
+    $this->assertSame([1200, 1200, 'image/jpeg'], [$info[0], $info[1], $info['mime']]);
   }
 
   public function test_fase_acara_dan_hitung_mundur(): void

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
  * - kecil(): versi kecil (WebP) untuk tampilan ringan, dibuat sekali saat pertama diminta lalu disimpan di
  *   storage/app/public/thumb/{lebar}/…; dibuat ulang bila berkas aslinya lebih baru. Bila GD tanpa WebP atau berkas
  *   tidak terbaca, URL berkas asli yang dikembalikan.
+ * - pratinjauTautan(): JPEG persegi untuk og:image (thumbnail saat tautan dibagikan), di storage/app/public/og/….
  */
 final class Gambar
 {
@@ -90,6 +91,71 @@ final class Gambar
       report($e);
 
       return $asli;
+    }
+  }
+
+  /**
+   * URL gambar pratinjau tautan (og:image) dari sebuah poster: JPEG persegi 1200×1200, poster utuh di tengah dan sisa
+   * kanvas diisi poster yang sama dalam versi buram. Persegi karena WhatsApp menampilkannya besar tanpa memotong poster
+   * tegak; JPEG karena WebP belum terbaca di semua platform. Disimpan di storage/og/…, dibuat ulang bila poster lebih
+   * baru (seperti kecil()). Gagal dibuat: URL poster asli. Null bila poster kosong/tidak ada.
+   */
+  public static function pratinjauTautan(?string $path): ?string
+  {
+    if (! self::ada($path)) {
+      return null;
+    }
+
+    $disk = Storage::disk('public');
+    $target = 'og/' . preg_replace('/\.[^.\/]+$/', '', ltrim($path, '/')) . '.jpg';
+
+    try {
+      if ($disk->exists($target) && $disk->lastModified($target) >= $disk->lastModified($path)) {
+        return asset('storage/' . $target);
+      }
+
+      $poster = @imagecreatefromstring($disk->get($path));
+      if ($poster === false || ! function_exists('imagejpeg')) {
+        return asset('storage/' . $path);
+      }
+
+      $sisi = 1200;
+      [$lebar, $tinggi] = [imagesx($poster), imagesy($poster)];
+      $kanvas = imagecreatetruecolor($sisi, $sisi);
+
+      // Latar buram: tengah poster diperkecil (jadi kabur) lalu diperbesar bikubik memenuhi kanvas (imagecopyresampled
+      // memperbesar secara kotak-kotak), digelapkan 30%.
+      $potong = min($lebar, $tinggi);
+      $kabur = imagecreatetruecolor(32, 32);
+      imagecopyresampled($kabur, $poster, 0, 0, intdiv($lebar - $potong, 2), intdiv($tinggi - $potong, 2), 32, 32, $potong, $potong);
+      for ($i = 0; $i < 3; $i++) {
+        imagefilter($kabur, IMG_FILTER_GAUSSIAN_BLUR);
+      }
+      imagesetinterpolation($kabur, IMG_BICUBIC);
+      $latar = imagescale($kabur, $sisi, $sisi, IMG_BICUBIC);
+      imagecopy($kanvas, $latar ?: $kabur, 0, 0, 0, 0, $sisi, $sisi);
+      imagefilledrectangle($kanvas, 0, 0, $sisi - 1, $sisi - 1, imagecolorallocatealpha($kanvas, 0, 0, 0, 89));
+
+      $skala = min($sisi / $lebar, $sisi / $tinggi);
+      [$l, $t] = [(int) round($lebar * $skala), (int) round($tinggi * $skala)];
+      imagecopyresampled($kanvas, $poster, intdiv($sisi - $l, 2), intdiv($sisi - $t, 2), 0, 0, $l, $t, $lebar, $tinggi);
+
+      // WhatsApp tidak menampilkan gambar pratinjau yang terlalu besar (sekitar 300 KB ke atas).
+      imageinterlace($kanvas, true);
+      foreach ([82, 72, 62] as $kualitas) {
+        ob_start();
+        imagejpeg($kanvas, null, $kualitas);
+        $jpeg = ob_get_clean();
+        if (strlen($jpeg) < 280_000) {
+          break;
+        }
+      }
+
+      return $jpeg && $disk->put($target, $jpeg) ? asset('storage/' . $target) : asset('storage/' . $path);
+    } catch (\Throwable $e) {
+      report($e);
+
+      return asset('storage/' . $path);
     }
   }
 }

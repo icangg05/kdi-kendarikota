@@ -1,8 +1,10 @@
-@props(['item', 'buka' => 'detail'])
+@props(['item', 'buka' => 'detail', 'malas' => true])
 
 {{-- Modal "Detail agenda": sampul (foto atau gambar bawaan), tanggal, tempat, deskripsi lengkap dari editor teks admin, lalu aksi kalender
      dan peta. Taruh di dalam elemen x-data yang punya variabel `buka` (bawaan "detail"); tombol pembukanya cukup
-     x-on:click="detail = true". Dipakai di beranda (seksi Agenda) dan halaman Agenda. --}}
+     x-on:click="detail = true". Dipakai di beranda (seksi Agenda) dan halaman Agenda.
+     `malas` (bawaan aktif): isi modal baru dibuat saat pertama dibuka (lihat <x-dialog>); matikan bila elemen yang sama
+     bisa berganti agenda lewat morph Livewire (mis. sorotan halaman Agenda yang mengikuti filter). --}}
 @use('App\Support\Gambar')
 @use('App\Support\Teks')
 @use('App\Support\Waktu')
@@ -17,7 +19,7 @@
 @endphp
 
 {{-- Tombol tutup (anak terakhir dialog) diberi latar bulat putih agar tetap terlihat di atas sampul yang gelap. --}}
-<x-dialog :buka="$buka" :judul="'judul-' . $id" lebar="max-w-2xl"
+<x-dialog :buka="$buka" :malas="$malas" :judul="'judul-' . $id" lebar="max-w-2xl"
   class="!gap-0 max-h-[92dvh] overflow-y-auto !border-0 !p-0 text-slate-900 sm:!rounded-[2rem] [&>button:last-child]:right-3 [&>button:last-child]:top-3 [&>button:last-child]:bg-white/90 [&>button:last-child]:text-tinta [&>button:last-child]:opacity-100 [&>button:last-child]:shadow-md [&>button:last-child]:backdrop-blur-sm [&>button:last-child:hover]:bg-white">
   {{-- Sampul selalu tampil: foto kegiatan, atau gambar bawaan agenda (sama seperti di kartu) bila belum ada. --}}
   <img src="{{ Gambar::kecil($item->gambar, 1280, 'agenda') }}" alt="" width="1280" height="800" loading="lazy" decoding="async"

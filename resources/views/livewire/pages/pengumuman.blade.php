@@ -125,7 +125,8 @@
                 </div>
               </div>
             </div>
-            <x-pengumuman.detail :item="$sorotan" />
+            {{-- Sorotan berganti mengikuti filter (morph Livewire pada elemen yang sama): isi modal tidak dibuat malas. --}}
+            <x-pengumuman.detail :item="$sorotan" :malas="false" />
           </article>
         </section>
       @endif

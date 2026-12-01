@@ -16,7 +16,7 @@
   </button>
 
   {{-- text-white di wadah: tombol tutup bawaan x-dialog ikut putih di atas kepala navy; warna isi diatur per elemen. --}}
-  <x-dialog buka="darurat" lebar="max-w-lg"
+  <x-dialog buka="darurat" malas lebar="max-w-lg"
     class="max-h-[90dvh] !w-[calc(100%-1.5rem)] !gap-0 overflow-y-auto !rounded-[1.75rem] !border-0 !bg-krem !p-0 text-white">
     <div class="relative overflow-hidden bg-main px-5 pb-5 pt-6 sm:px-6">
       <span aria-hidden="true" class="pointer-events-none absolute -right-14 -top-16 size-48 rounded-full border border-white/10"></span>

@@ -22,7 +22,8 @@
 {{-- Navbar (semua halaman publik): bentuk pil dari remake, warna tetap biru navy portal (main #173454).
      Logo di kiri, menu dalam pil di tengah, pilihan bahasa ID/EN dan tombol darurat 112 di kanan.
      Di atas foto hero bilahnya navy tembus pandang; setelah digulir menjadi navy pekat. --}}
-<nav x-data="{ gulir: false, menuMobile: false }" x-init="gulir = window.scrollY > 60" x-on:scroll.window="gulir = window.scrollY > 60"
+<nav x-data="{ gulir: false, menuMobile: false, laci: false, laciSiap: false }" x-init="gulir = window.scrollY > 60" x-on:scroll.window="gulir = window.scrollY > 60"
+  x-effect="if (menuMobile && !laci) { laci = true; $nextTick(() => laciSiap = true) }"
   aria-label="Menu utama" class="fixed inset-x-0 top-0 z-[995] px-3 pt-3 lg:px-6 lg:pt-4">
   <div :class="gulir ? 'bg-main/95 shadow-[0_14px_36px_-18px_rgb(23_52_84/0.75)]' : 'bg-main/45'"
     class="mx-auto flex h-14 max-w-[1580px] items-center justify-between gap-3 rounded-full pl-4 pr-2 text-white ring-1 ring-white/10 backdrop-blur-md transition-all duration-300 lg:h-16 lg:pl-5">
@@ -77,11 +78,14 @@
     </div>
   </div>
 
-  {{-- Menu mobile (drawer kanan) --}}
+  {{-- Menu mobile (drawer kanan). Isinya baru dibuat (x-if) saat menu pertama kali dibuka, tidak ikut disalin ke <body> dan
+       diinisialisasi Alpine saat halaman dimuat (pola `malas` <x-dialog>; navbar di luar komponen Livewire, jadi tidak
+       ditambal morph). `laciSiap` menyala satu tick setelah isinya dibuat supaya geser masuk tetap berjalan. --}}
   <template x-teleport="body">
-    <div x-show="menuMobile" x-cloak x-kembali-tutup="menuMobile" class="lg:hidden" x-on:keydown.escape.window="menuMobile = false">
-      <div x-show="menuMobile" x-transition.opacity x-on:click="menuMobile = false" class="fixed inset-0 z-[99998] bg-tinta/70 backdrop-blur-sm"></div>
-      <div x-show="menuMobile" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full"
+    <template x-if="laci">
+    <div x-show="laciSiap && menuMobile" x-cloak x-kembali-tutup="menuMobile" class="lg:hidden" x-on:keydown.escape.window="menuMobile = false">
+      <div x-show="laciSiap && menuMobile" x-transition.opacity x-on:click="menuMobile = false" class="fixed inset-0 z-[99998] bg-tinta/70 backdrop-blur-sm"></div>
+      <div x-show="laciSiap && menuMobile" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full"
         x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200"
         x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full"
         class="fixed inset-y-0 right-0 z-[99999] h-full w-[85%] overflow-y-scroll rounded-l-[2rem] bg-krem p-6 py-10 text-tinta shadow-lg sm:max-w-sm">
@@ -90,7 +94,7 @@
           <x-ikon name="x" class="size-5" />
         </button>
 
-        <img src="/img/logo-hitam.svg" alt="" class="mb-5 w-36" width="476" height="86" />
+        <img src="/img/logo-hitam.svg" alt="" class="mb-5 w-36" width="476" height="86" decoding="async" />
         <x-public.pilih-bahasa terang class="mb-4 sm:hidden" />
 
         <div x-data="{ terbuka: null }" class="w-full">
@@ -124,5 +128,6 @@
         </a>
       </div>
     </div>
+    </template>
   </template>
 </nav>
