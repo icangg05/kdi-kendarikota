@@ -120,6 +120,46 @@ class BerandaBaruTest extends TestCase
     }
   }
 
+  public function test_statistik_pengunjung_tampil_seketika_dari_cache_lalu_diperbarui(): void
+  {
+    // Folder cache terpisah supaya angka asli di storage tidak tertimpa.
+    config(['cache.stores.file.path' => storage_path('framework/testing/cache-statistik-pengunjung')]);
+    Cache::forgetDriver('file');
+    $cache = Cache::store('file');
+    $tanggal = now(Waktu::TZ)->toDateString();
+    $terakhir = ['total' => 37005, 'hariIni' => 26, 'tanggal' => $tanggal, 'online' => 1234, 'onlinePada' => now()->getTimestamp()];
+
+    try {
+      // Cache angka kedaluwarsa: angka terakhir langsung dirender bersama halaman, Google dipanggil belakangan (wire:init).
+      $cache->forever('statistik_pengunjung_terakhir', $terakhir);
+      Livewire::test(\App\Livewire\WidgetStatistik::class)
+        ->assertSeeInOrder(['Pengunjung hari ini', '26', 'Total pengunjung', '37.005', 'Online saat ini', '1.234'])
+        ->assertSeeHtml('wire:init="segarkan"');
+
+      // Semua angka masih segar: tidak ada request susulan.
+      $cache->put('statistik_pengunjung_total', 37005, now()->addHour());
+      $cache->put("statistik_pengunjung_hari_$tanggal", 26, now()->addHour());
+      $cache->put('statistik_pengunjung_online', 1234, now()->addHour());
+      Livewire::test(\App\Livewire\WidgetStatistik::class)->assertSee('1.234')->assertDontSeeHtml('wire:init');
+
+      // Angka online lebih dari 30 menit lalu tidak ditampilkan; "…" selagi menunggu pembaruan.
+      $cache->flush();
+      $cache->forever('statistik_pengunjung_terakhir', ['onlinePada' => now()->subHour()->getTimestamp()] + $terakhir);
+      Livewire::test(\App\Livewire\WidgetStatistik::class)
+        ->assertSeeInOrder(['37.005', 'Online saat ini', '…'])->assertDontSee('1.234');
+
+      // Google sedang jeda: tidak ada pembaruan, online "–" (tidak ditebak), segarkan() tidak menunggu Google.
+      $cache->put('statistik_pengunjung_jeda', true, now()->addMinute());
+      $widget = Livewire::test(\App\Livewire\WidgetStatistik::class)
+        ->assertDontSeeHtml('wire:init')->assertSeeInOrder(['Online saat ini', '–'])
+        ->call('segarkan');
+      $this->assertMatchesRegularExpression('/26.*37\.005.*Online saat ini.*–/s', $widget->html());
+    } finally {
+      $cache->flush();
+      Cache::forgetDriver('file');
+    }
+  }
+
   public function test_batas_wilayah_tersedia_untuk_setiap_kecamatan_dan_kelurahan(): void
   {
     $geo = DataDemografi::geometri();

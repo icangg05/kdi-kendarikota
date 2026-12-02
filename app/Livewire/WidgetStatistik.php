@@ -3,20 +3,33 @@
 namespace App\Livewire;
 
 use App\Support\PortalData;
-use Livewire\Attributes\Lazy;
+use App\Support\StatistikPengunjung;
+use Livewire\Attributes\Isolate;
 use Livewire\Component;
 
-/** Panel "Statistik Kunjungan" di sisi kanan layar. Lazy agar panggilan Google Analytics tidak menahan halaman. */
-#[Lazy]
+/**
+ * Panel "Statistik pengunjung" di footer. Dirender bersama halaman dari angka terakhir di cache (tanpa menunggu Google
+ * Analytics); bila ada angka yang kedaluwarsa, wire:init memanggil segarkan() setelah halaman tampil lalu angkanya
+ * diganti. Isolate: panggilan Google yang lama tidak ikut menahan request komponen lain.
+ */
+#[Isolate]
 class WidgetStatistik extends Component
 {
-  public function placeholder()
+  private bool $disegarkan = false;
+
+  public function segarkan(): void
   {
-    return view('livewire.widget-statistik', ['angka' => null]);
+    $this->disegarkan = true;
   }
 
   public function render(PortalData $portal)
   {
-    return view('livewire.widget-statistik', ['angka' => $portal->analytics()]);
+    if ($this->disegarkan) {
+      return view('livewire.widget-statistik', ['angka' => $portal->analytics(), 'memuat' => false]);
+    }
+
+    $angka = StatistikPengunjung::tersimpan();
+
+    return view('livewire.widget-statistik', ['angka' => $angka, 'memuat' => $angka['perluDiperbarui']]);
   }
 }

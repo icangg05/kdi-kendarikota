@@ -31,7 +31,9 @@ return [
     'menu'  => [
       ['title' => 'Agenda', 'href' => '/event/agenda', 'description' => 'Jadwal kegiatan resmi Wali Kota dan Pemerintah Kota Kendari'],
       ['title' => 'Pengumuman', 'href' => '/event/pengumuman', 'description' => 'Pengumuman dan dokumen resmi dari perangkat daerah Pemerintah Kota Kendari'],
-      ['title' => 'Porprov XV 2026', 'href' => '/porprov2026', 'description' => 'Perolehan medali, jadwal & hasil pertandingan Kontingen Kota Kendari'],
+      // 'pil' => false: tetap di dropdown Event navbar, tapi bukan pil antarhalaman Agenda/Pengumuman/Video. Halaman Porprov
+      // berdiri sendiri tanpa pil (saran Kabid Kominfo: pengunjung Porprov mengira "Video Kegiatan" di sebelahnya video lomba).
+      ['title' => 'Porprov XV 2026', 'href' => '/porprov2026', 'description' => 'Perolehan medali, jadwal & hasil pertandingan Kontingen Kota Kendari', 'pil' => false],
       ['title' => 'Video Kegiatan', 'href' => '/event/video', 'description' => 'Video program dan kegiatan Pemerintah Kota Kendari dari kanal YouTube resmi'],
     ],
   ],

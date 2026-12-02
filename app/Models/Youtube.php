@@ -7,13 +7,17 @@ use App\Support\JudulYoutube;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * Video kegiatan (YouTube). Beranda menampilkan MAKS_BERANDA video terbaru menurut tanggal unggah (scopeTerbaru); kolom
- * lama `tampil_beranda` (centang admin) tidak dipakai lagi.
+ * lama `tampil_beranda` (centang admin) tidak dipakai lagi. Video baru dari kanal resmi masuk otomatis
+ * (App\Support\KanalYoutube); hapus lunak supaya video yang dihapus admin tidak dimasukkan lagi oleh sinkron itu.
  */
 class Youtube extends Model
 {
+  use SoftDeletes;
+
   protected $table = 'youtube';
   protected $guarded = [''];
 

@@ -4,6 +4,7 @@ namespace App\Livewire\Pages;
 
 use App\Livewire\Concerns\WithPublicPagination;
 use App\Models\Youtube;
+use App\Support\KanalYoutube;
 use App\Support\Menu;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -25,6 +26,9 @@ class Video extends Component
 
   public function render()
   {
+    // Video baru dari kanal YouTube resmi (maks. sekali per 4 jam, setelah respons terkirim).
+    KanalYoutube::sinkronBilaPerlu();
+
     $kata = preg_split('/\s+/', mb_strtolower(trim($this->cari)), -1, PREG_SPLIT_NO_EMPTY);
 
     $video = Youtube::query()

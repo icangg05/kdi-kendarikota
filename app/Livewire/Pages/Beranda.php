@@ -12,6 +12,7 @@ use App\Models\Slider;
 use App\Models\Twibbon;
 use App\Models\Youtube;
 use App\Support\Demografi;
+use App\Support\KanalYoutube;
 use App\Support\Porprov;
 use Livewire\Component;
 
@@ -28,6 +29,9 @@ class Beranda extends Component
 
   public function render()
   {
+    // Seksi Video Kegiatan: video baru dari kanal YouTube resmi (maks. sekali per 4 jam, setelah respons terkirim).
+    KanalYoutube::sinkronBilaPerlu();
+
     $hariIni = now(Porprov::TZ);
 
     // Seksi Agenda & hero, menurut tanggal: agenda terdekat mulai hari ini (bila kurang dari AGENDA_JUMLAH, ditambah agenda

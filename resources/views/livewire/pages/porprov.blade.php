@@ -10,12 +10,13 @@
   $labelHari = $daftarHari->firstWhere('tanggal', $hariAktif)['panjang'] ?? null;
 @endphp
 
-{{-- Porprov XV Sultra 2026 dalam dunia beranda (kerangka ringkas, pil halaman Event): perolehan medali (kartu navy tuan
+{{-- Porprov XV Sultra 2026 dalam dunia beranda (kerangka ringkas, halaman tersendiri tanpa pil Agenda/Pengumuman/Video,
+     lihat config/menu.php): perolehan medali (kartu navy tuan
      rumah + klasemen kab/kota, komponen yang sama dengan beranda; sebelum acara: hitung mundur), lalu jadwal & hasil
      kontingen Kendari per hari dengan saringan cabor, kata kunci, dan peraih medali (tersimpan di URL). --}}
 <div>
   <x-kendari-kita.kerangka judul="Porprov XV" aksen="Sultra 2026" :keterangan="'Kontingen Kota Kendari, tuan rumah Pekan Olahraga Provinsi Sulawesi Tenggara, ' . $ringkasan['jadwalEvent'] . '.'"
-    href="/porprov2026" :menu="config('menu.event.menu')" :remah="[['Event', null], ['Porprov XV 2026', null]]" label-nav="Halaman event" :tetangga="false" ringkas>
+    href="/porprov2026" :menu="[]" :remah="[['Porprov XV 2026', null]]" :tetangga="false" ringkas>
     {{-- Logo acara: kanan hero di desktop; di ponsel/tablet hero bertinggi tetap, jadi kartunya di awal isi. --}}
     <x-slot:samping>
       <x-porprov.logo muat="eager" class="w-72 shadow-[0_24px_60px_-28px_rgb(0_0_0/0.7)] xl:w-80" />

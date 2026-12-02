@@ -8,8 +8,9 @@
   // `labelNav`, dan `tetangga` (false = tanpa kartu Sebelumnya/Berikutnya). Item menu boleh membawa `jumlah` (angka di pil;
   // 0 = pil diredupkan). `arus`: nilai aria-current pil aktif ("page", atau "true" bila pil hanya induk halaman ini).
   // `menu` = [] : tanpa deretan pil (halaman tunggal, mis. Aplikasi). `portalAplikasi` = false : tanpa seksi
-  // "Aplikasi layanan" di bawah isi (halaman Aplikasi itu sendiri).
-  $menu = $menu ?? config('menu.profil.menu');
+  // "Aplikasi layanan" di bawah isi (halaman Aplikasi itu sendiri). Item ber-`'pil' => false` (mis. Porprov di menu
+  // Event) hanya tampil di navbar, tidak di deretan pil maupun Sebelumnya/Berikutnya.
+  $menu = array_values(array_filter($menu ?? config('menu.profil.menu'), fn ($m) => $m['pil'] ?? true));
   $indeks = collect($menu)->search(fn ($m) => $m['href'] === $href);
   $sekarang = $indeks === false ? null : $menu[$indeks];
   $sebelum = $indeks ? $menu[$indeks - 1] : null;

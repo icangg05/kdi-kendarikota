@@ -1,6 +1,11 @@
 @php($pilih = array_map('strval', $terpilih))
 <div class="adm-tumpuk">
-  <x-admin.kepala judul="Video YouTube" keterangan="Video kegiatan untuk beranda dan halaman Video. Beranda otomatis menampilkan {{ $maks }} video terbaru menurut tanggal unggah.">
+  <x-admin.kepala judul="Video YouTube" keterangan="Video kanal YouTube Kendari Kota masuk otomatis tiap {{ intdiv(\App\Support\KanalYoutube::JEDA_MENIT, 60) }} jam. Ambil dari YouTube menarik {{ \App\Support\KanalYoutube::JUMLAH }} video terbaru sekarang juga, termasuk yang pernah dihapus. Beranda menampilkan {{ $maks }} video terbaru.">
+    <button type="button" class="adm-tombol adm-tombol--sekunder" wire:click="ambilDariKanal" wire:loading.attr="disabled" wire:target="ambilDariKanal">
+      <x-ikon name="refresh-ccw" wire:loading.remove wire:target="ambilDariKanal" />
+      <x-ikon name="loader2" class="adm-putar" wire:loading wire:target="ambilDariKanal" />
+      Ambil dari YouTube
+    </button>
     <button type="button" class="adm-tombol" wire:click="tambah"><x-ikon name="plus" /> Tambah video</button>
   </x-admin.kepala>
 
@@ -8,7 +13,7 @@
     <x-admin.alat :reset="$adaFilter" placeholder="Cari judul atau ID video…" :terpilih="count($terpilih)" />
 
     @if ($data->isEmpty())
-      <x-admin.kosong-daftar :cari="$cari" ikon="youtube" judul="Belum ada video" teks="Tempel tautan video YouTube; judulnya diambil otomatis bila dikosongkan.">
+      <x-admin.kosong-daftar :cari="$cari" ikon="youtube" judul="Belum ada video" teks="Video dari kanal YouTube Kendari Kota masuk otomatis, atau tempel tautan video YouTube; judul, tanggal, dan deskripsinya terisi sendiri.">
         <button type="button" class="adm-tombol adm-tombol--kecil" wire:click="tambah"><x-ikon name="plus" /> Tambah video</button>
       </x-admin.kosong-daftar>
     @else
@@ -74,7 +79,9 @@
     <x-admin.modal :judul="$ubahId ? 'Ubah video' : 'Tambah video'">
       <form id="form-youtube" class="adm-form" wire:submit="simpan">
         {{-- Pratinjau langsung dari tautan/ID yang diketik (pratinjauYoutube di admin.js): ketahuan valid atau tidak. --}}
-        <div class="adm-form" x-data="pratinjauYoutube($wire.link)" x-on:input="if ($event.target.id === 'link') nilai = $event.target.value">
+        {{-- Begitu videonya dipastikan ada, judul/tanggal/deskripsi diisi dari YouTube (isiDariYoutube; ketikan admin tidak ditimpa). --}}
+        <div class="adm-form" x-data="pratinjauYoutube($wire.link)" x-on:input="if ($event.target.id === 'link') nilai = $event.target.value"
+          x-effect="status === 'ada' && $wire.isiDariYoutube(id)">
           <x-admin.isian label="Video YouTube" untuk="link" wajib bantuan="Tempel tautan YouTube atau ID videonya; yang disimpan ID video.">
             <input id="link" type="text" class="adm-masukan" wire:model="link" placeholder="https://www.youtube.com/watch?v=… atau ID video" autocomplete="off">
           </x-admin.isian>
@@ -96,25 +103,26 @@
             <p class="adm-video-pratinjau__status" role="status" aria-live="polite" :data-status="status">
               <span x-show="status === 'memeriksa'"><x-ikon name="loader2" class="adm-putar" /> Memeriksa video…</span>
               <span x-show="status === 'ada'"><x-ikon name="circle-check" /> Video ditemukan (ID <code x-text="id"></code>). Putar untuk memastikan isinya.</span>
+              <span wire:loading.flex wire:target="isiDariYoutube" style="color: var(--redup)"><x-ikon name="loader2" class="adm-putar" /> Mengambil judul, tanggal, dan deskripsi dari YouTube…</span>
               <span x-show="status === 'tidak-ada'"><x-ikon name="circle-x" /> Video tidak ditemukan. Periksa kembali tautan atau ID-nya.</span>
               <span x-show="status === 'format'"><x-ikon name="circle-alert" /> Belum dikenali sebagai tautan atau ID video YouTube (ID terdiri dari 11 karakter).</span>
               <span x-show="status === 'gagal'"><x-ikon name="triangle-alert" /> Pratinjau tidak bisa dimuat. Periksa koneksi internet.</span>
             </p>
           </div>
         </div>
-        <x-admin.isian label="Judul video" untuk="judul" opsional bantuan="Kosongkan untuk mengambil judul dari YouTube secara otomatis saat disimpan.">
+        <x-admin.isian label="Judul video" untuk="judul" opsional bantuan="Terisi otomatis dari YouTube setelah video dikenali; boleh diubah.">
           <input id="judul" type="text" class="adm-masukan" wire:model="judul" placeholder="Judul yang tampil di beranda dan halaman Video Kegiatan">
         </x-admin.isian>
-        <x-admin.isian label="Tanggal unggah" untuk="tanggal" opsional bantuan="Kosongkan untuk diambil dari YouTube saat video ditambahkan atau tautannya diganti. Menentukan urutan: video terbaru tampil di beranda.">
+        <x-admin.isian label="Tanggal unggah" untuk="tanggal" opsional bantuan="Terisi otomatis dari YouTube setelah video dikenali; boleh diubah. Menentukan urutan: video terbaru tampil di beranda.">
           <input id="tanggal" type="date" class="adm-masukan" wire:model="tanggal" style="max-width: 14rem">
         </x-admin.isian>
-        <x-admin.isian label="Deskripsi" untuk="deskripsi" maks="5000" opsional bantuan="Tampil ringkas di kartu video. Kosongkan untuk diambil dari YouTube saat video ditambahkan atau tautannya diganti.">
+        <x-admin.isian label="Deskripsi" untuk="deskripsi" maks="5000" opsional bantuan="Tampil ringkas di kartu video. Terisi otomatis dari YouTube setelah video dikenali; boleh diubah.">
           <textarea id="deskripsi" aria-describedby="deskripsi-hitung" class="adm-teks" rows="4" wire:model="deskripsi" maxlength="5000" placeholder="Ringkasan isi video"></textarea>
         </x-admin.isian>
       </form>
       <x-slot:kaki>
         <button type="button" class="adm-tombol adm-tombol--sekunder" wire:click="tutup">Batal</button>
-        <button type="submit" form="form-youtube" class="adm-tombol" wire:loading.attr="disabled" wire:target="simpan"><x-ikon name="save" /> Simpan</button>
+        <button type="submit" form="form-youtube" class="adm-tombol" wire:loading.attr="disabled" wire:target="simpan,isiDariYoutube"><x-ikon name="save" /> Simpan</button>
       </x-slot:kaki>
     </x-admin.modal>
   @endif

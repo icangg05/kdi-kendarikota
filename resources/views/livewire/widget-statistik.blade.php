@@ -1,18 +1,19 @@
 @php
-  $angka ??= null;
-  $format = fn (?int $n) => $n === null ? '–' : number_format($n, 0, ',', '.');
+  $memuat ??= false;
+  $format = fn (?int $n) => $n === null ? ($memuat ? '…' : '–') : number_format($n, 0, ',', '.');
   $baris = [
-    ['label' => 'Pengunjung hari ini', 'nilai' => $angka ? $format($angka['hariIni']) : '…', 'online' => false],
-    ['label' => 'Total pengunjung', 'nilai' => $angka ? $format($angka['total']) : '…', 'online' => false,
+    ['label' => 'Pengunjung hari ini', 'nilai' => $format($angka['hariIni']), 'online' => false],
+    ['label' => 'Total pengunjung', 'nilai' => $format($angka['total']), 'online' => false,
       'judul' => 'Jumlah pengunjung harian sejak ' . \Illuminate\Support\Carbon::parse(\App\Support\StatistikPengunjung::MULAI)->translatedFormat('j F Y')],
-    ['label' => 'Online saat ini', 'nilai' => $angka ? $format($angka['online']) : '…', 'online' => $angka && $angka['online'] !== null,
+    ['label' => 'Online saat ini', 'nilai' => $format($angka['online']), 'online' => $angka['online'] !== null,
       'judul' => 'Pengunjung aktif dalam 30 menit terakhir'],
   ];
 @endphp
 
 {{-- Statistik pengunjung (Google Analytics, App\Support\StatistikPengunjung) di footer: tiga baris label–angka dengan
-     garis titik-titik, angka online hijau. Lazy agar panggilan GA tidak menahan halaman; "–" bila angkanya tidak tersedia. --}}
-<div class="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+     garis titik-titik, angka online hijau. Angka terakhir dari cache tampil bersama halaman; bila kedaluwarsa, wire:init
+     memperbarui setelah halaman tampil ("…" untuk angka yang belum ada). "–" bila angkanya tidak tersedia. --}}
+<div class="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10" @if ($memuat) wire:init="segarkan" @endif>
   <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/55">Statistik pengunjung</p>
   <dl class="mt-2 text-sm">
     @foreach ($baris as $b)

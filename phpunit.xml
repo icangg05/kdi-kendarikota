@@ -29,5 +29,7 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <!-- Tes yang merender beranda/halaman Video tidak menghubungi kanal YouTube sungguhan (App\Support\KanalYoutube). -->
+        <env name="YOUTUBE_SINKRON" value="false"/>
     </php>
 </phpunit>

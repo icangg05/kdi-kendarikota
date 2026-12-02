@@ -4,8 +4,13 @@ namespace App\Livewire\Admin\Portal;
 
 use App\Livewire\Admin\HalamanDaftar;
 use App\Models\Youtube as Model;
+use App\Support\InfoYoutube;
+use App\Support\JudulYoutube;
+use App\Support\KanalYoutube;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model as Eloquent;
+use Illuminate\Support\Facades\Log;
+use Livewire\Attributes\Locked;
 
 /**
  * Video kegiatan. Tautan YouTube utuh boleh ditempel; model menyimpan ID-nya dan mengisi judul kosong dari YouTube, juga
@@ -23,6 +28,10 @@ class Youtube extends HalamanDaftar
   public string $tanggal = '';
 
   public string $deskripsi = '';
+
+  /** ID video dan isian yang terakhir diisi otomatis dari YouTube (lihat isiDariYoutube). */
+  #[Locked]
+  public array $otomatis = [];
 
   protected function query(): Builder
   {
@@ -62,12 +71,70 @@ class Youtube extends HalamanDaftar
 
   public function tambah(): void
   {
-    $this->reset('link', 'judul', 'tanggal', 'deskripsi');
+    $this->reset('link', 'judul', 'tanggal', 'deskripsi', 'otomatis');
     $this->bukaForm();
+  }
+
+  /**
+   * Isi judul, tanggal unggah, dan deskripsi dari YouTube begitu pratinjau memastikan videonya ada (x-effect di form),
+   * supaya admin melihat dan bisa mengubahnya sebelum menyimpan. Ketikan admin tidak ditimpa: yang diisi hanya isian kosong
+   * atau yang masih berisi nilai otomatis video sebelumnya (tautannya diganti). Semua sudah terisi: tanpa permintaan ke YouTube.
+   */
+  public function isiDariYoutube(string $id): void
+  {
+    if (! Model::idSah($id) || ($this->otomatis['id'] ?? null) === $id) {
+      return;
+    }
+
+    $kolom = array_values(array_filter(['judul', 'tanggal', 'deskripsi'], fn (string $k) => trim($this->{$k}) === '' || $this->{$k} === ($this->otomatis[$k] ?? null)));
+    $this->otomatis = ['id' => $id];
+    if ($kolom === []) {
+      return;
+    }
+
+    $info = InfoYoutube::ambil($id);
+    $nilai = [
+      'judul' => in_array('judul', $kolom, true) ? JudulYoutube::ambil($id) : null,
+      'tanggal' => $info['tanggal'],
+      'deskripsi' => $info['deskripsi'],
+    ];
+    foreach ($kolom as $k) {
+      $this->{$k} = (string) $nilai[$k];
+      $this->otomatis[$k] = $this->{$k};
+    }
+  }
+
+  /**
+   * Tombol "Ambil dari YouTube": KanalYoutube::JUMLAH video terbaru kanal yang belum ada di daftar ditambahkan sekarang juga,
+   * termasuk yang pernah dihapus (baris lamanya dipulihkan). Video yang sudah ada dilewati, jadi tidak pernah ganda.
+   */
+  public function ambilDariKanal(): void
+  {
+    try {
+      ['baru' => $baru, 'dikembalikan' => $kembali] = KanalYoutube::sinkron(kembalikanTerhapus: true);
+    } catch (\Throwable $e) {
+      Log::warning('Ambil video kanal YouTube gagal: ' . $e->getMessage());
+      $this->toast('Kanal YouTube tidak bisa dihubungi. Coba lagi beberapa saat lagi.', 'galat');
+
+      return;
+    }
+
+    if ($baru + $kembali === 0) {
+      $this->toast('Tidak ada video baru: semua video terbaru di kanal YouTube sudah ada di daftar.');
+
+      return;
+    }
+
+    $this->resetPage();
+    $this->toast(ucfirst(implode(' dan ', array_filter([
+      $baru ? "$baru video baru ditambahkan" : null,
+      $kembali ? "$kembali video yang pernah dihapus dikembalikan" : null,
+    ]))) . ' dari kanal YouTube.');
   }
 
   public function ubah(int $id): void
   {
+    $this->reset('otomatis');
     $data = $this->query()->findOrFail($id);
     $this->link = (string) $data->link;
     $this->judul = (string) $data->judul;

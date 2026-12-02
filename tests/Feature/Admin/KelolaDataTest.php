@@ -119,6 +119,68 @@ class KelolaDataTest extends TestCase
     $this->assertSame('AbCdEfGhIjK', ModelYoutube::where('judul', 'Video Uji Admin')->value('link'));
   }
 
+  public function test_form_video_mengisi_judul_tanggal_deskripsi_dari_youtube_tanpa_menimpa_ketikan_admin(): void
+  {
+    $this->masuk('admin-kendarikota');
+    Http::fake([
+      'www.youtube.com/oembed*' => fn ($r) => Http::response(['title' => 'Judul ' . substr($r['url'], -11)]),
+      // 23.30 UTC = 07.30 WITA keesokan harinya.
+      'www.youtube.com/watch*' => fn ($r) => Http::response('<meta itemprop="datePublished" content="2026-11-29T23:30:00+00:00">'
+        . '<script>var x = {"videoDetails":{"shortDescription":"Deskripsi ' . $r['v'] . '"}};</script>'),
+    ]);
+
+    // Pratinjau memastikan video ada, lalu memanggil isiDariYoutube (x-effect).
+    $form = Livewire::test(Youtube::class)->call('tambah')->assertSeeHtml('$wire.isiDariYoutube(id)')
+      ->set('link', 'https://youtu.be/AbCdEfGhIjK')->call('isiDariYoutube', 'AbCdEfGhIjK')
+      ->assertSet('judul', 'Judul AbCdEfGhIjK')->assertSet('tanggal', '2026-11-30')->assertSet('deskripsi', 'Deskripsi AbCdEfGhIjK');
+
+    // Tautan diganti ke video lain: isian otomatis ikut berganti, ketikan admin tetap.
+    $form->set('judul', 'Judul ketikan admin')
+      ->set('link', 'ZyXwVuTsRqP')->call('isiDariYoutube', 'ZyXwVuTsRqP')
+      ->assertSet('judul', 'Judul ketikan admin')->assertSet('deskripsi', 'Deskripsi ZyXwVuTsRqP')
+      ->call('simpan')->assertHasNoErrors();
+    $this->assertSame(['Judul ketikan admin', '2026-11-30', 'Deskripsi ZyXwVuTsRqP'], [
+      ($v = ModelYoutube::where('link', 'ZyXwVuTsRqP')->sole())->judul, $v->tanggal->toDateString(), $v->deskripsi,
+    ]);
+
+    // Mengubah video yang sudah lengkap: tanpa permintaan ke YouTube.
+    $lengkap = ModelYoutube::create(['link' => 'LkPmNbVcXzA', 'judul' => 'Lengkap', 'tanggal' => '2026-01-02', 'deskripsi' => 'Isi']);
+    $permintaan = count(Http::recorded());
+    Livewire::test(Youtube::class)->call('ubah', $lengkap->id)->call('isiDariYoutube', 'LkPmNbVcXzA')
+      ->assertSet('judul', 'Lengkap')->assertSet('deskripsi', 'Isi');
+    $this->assertCount($permintaan, Http::recorded());
+  }
+
+  public function test_tombol_ambil_dari_youtube_hanya_menambah_yang_belum_ada(): void
+  {
+    $this->masuk('admin-kendarikota');
+    [$ada, $dihapus, $baru] = ['AdaSudahUj1', 'DihapusUji1', 'BaruKanalU1'];
+    $entri = fn (string $v, string $terbit) => '<entry><yt:videoId>' . $v . '</yt:videoId><title>Judul ' . $v . '</title>'
+      . '<link rel="alternate" href="https://www.youtube.com/watch?v=' . $v . '"/><published>' . $terbit . '</published>'
+      . '<media:group><media:description>Deskripsi ' . $v . '</media:description></media:group></entry>';
+    Http::fake([
+      'www.youtube.com/feeds/*' => Http::sequence()
+        ->push('<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">'
+          . $entri($baru, '2026-11-30T02:00:00+00:00') . $entri($dihapus, '2026-11-29T02:00:00+00:00') . $entri($ada, '2026-11-28T02:00:00+00:00') . '</feed>')
+        ->whenEmpty(Http::response('galat', 500)),
+    ]);
+    ModelYoutube::create(['link' => $ada, 'judul' => 'Sudah ada', 'tanggal' => '2026-11-28', 'deskripsi' => 'Isi']);
+    ModelYoutube::create(['link' => $dihapus, 'judul' => 'Pernah dihapus', 'tanggal' => '2026-11-29', 'deskripsi' => 'Isi'])->delete();
+
+    Livewire::test(Youtube::class)->assertSeeHtml('wire:click="ambilDariKanal"')
+      ->call('ambilDariKanal')
+      ->assertDispatched('toast', pesan: '1 video baru ditambahkan dan 1 video yang pernah dihapus dikembalikan dari kanal YouTube.', jenis: 'sukses')
+      // Kanal gagal dihubungi: pesan galat, data tidak berubah.
+      ->call('ambilDariKanal')
+      ->assertDispatched('toast', pesan: 'Kanal YouTube tidak bisa dihubungi. Coba lagi beberapa saat lagi.', jenis: 'galat');
+
+    foreach ([$ada, $dihapus, $baru] as $link) {
+      $this->assertSame(1, ModelYoutube::withTrashed()->where('link', $link)->count(), "$link ganda");
+      $this->assertTrue(ModelYoutube::where('link', $link)->exists(), "$link tidak tampil");
+    }
+    $this->assertSame('Sudah ada', ModelYoutube::where('link', $ada)->value('judul'));
+  }
+
   public function test_pengaturan_kontak_darurat(): void
   {
     $this->masuk('admin-kendarikota');

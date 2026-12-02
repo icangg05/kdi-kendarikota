@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // Video Kegiatan diisi otomatis dari feed RSS kanal YouTube resmi (App\Support\KanalYoutube), tanpa kunci API.
+    'youtube' => [
+        'kanal' => env('YOUTUBE_KANAL', 'UCKMR32qAPIHaaPoZ_vcWQtw'), // youtube.com/@kendarikotagoid9481
+        'sinkron' => (bool) env('YOUTUBE_SINKRON', true), // false = matikan sinkron otomatis
+    ],
+
 ];
