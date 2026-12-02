@@ -7,7 +7,8 @@
 @endphp
 
 {{-- Popup informasi beranda (kelola di /admin/popup). Kapan muncul: Alpine "popupBeranda" di resources/js/app.js
-     (saat beranda dibuka, dimuat ulang, atau dituju lewat menu, lalu jeda Popup::JEDA_MENIT menit; tidak lewat tombol kembali).
+     (saat beranda dibuka, dimuat ulang, atau dituju lewat menu, lalu jeda Popup::JEDA_MENIT menit; tidak lewat tombol kembali
+     dan tidak saat dibuka menuju bagian tertentu, mis. /#kontak).
      Gambar bisa diklik bila ada tautan; tautan situs lain dibuka di tab baru, tautan dalam situs memakai wire:navigate.
      Pola dialog sama dengan <x-dialog>: fokus tertahan di dalam, Esc / klik latar / tombol kembali ponsel menutup. --}}
 <div x-data="popupBeranda({ versi: @js($popup->versi()), jedaMenit: {{ \App\Models\Popup::JEDA_MENIT }} })">

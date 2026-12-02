@@ -108,4 +108,6 @@ return [
   'arrow-down' => '<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />',
   'chevrons-left' => '<path d="m11 17-5-5 5-5" /><path d="m18 17-5-5 5-5" />',
   'chevrons-right' => '<path d="m6 17 5-5-5-5" /><path d="m13 17 5-5-5-5" />',
+  // Bantuan PPID (pages/ppid): Tanya Chatina, asisten virtual.
+  'message-circle' => '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />',
 ];

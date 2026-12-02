@@ -572,7 +572,8 @@ document.addEventListener("livewire:navigate", (e) => (lewatTombolKembali = Bool
 Alpine.data("popupBeranda", ({ versi, jedaMenit = 10 }) => ({
   buka: false,
   init() {
-    if (lewatTombolKembali) return;
+    // Beranda dibuka menuju bagian tertentu (mis. /#kontak dari halaman PPID): popup jangan menutupi bagian itu.
+    if (lewatTombolKembali || location.hash) return;
     // Baca dan tulis dipisah: isi yang tidak terbaca (mis. teks polos dari versi popup sebelumnya) dianggap kosong lalu
     // ditimpa, bukan membuat penanda baru tidak pernah tersimpan (popup jadi muncul di setiap muat ulang).
     let lalu = null;

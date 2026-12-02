@@ -13,10 +13,30 @@
     ['Informasi disediakan', 'Target paling lama ' . DataPpid::HARI_TARGET . ' hari. Batas menurut UU 14/2008: ' . DataPpid::HARI_KERJA_BATAS . ' hari kerja, dapat diperpanjang ' . DataPpid::HARI_KERJA_PERPANJANGAN . ' hari kerja.'],
     ['Keberatan bila perlu', 'Bila permohonan ditolak, tidak ditanggapi, atau melewati batas waktu, ajukan keberatan kepada atasan PPID.'],
   ];
+  // Kartu statistik PPID: label dan warna ikon sama dengan kartu statistik halaman PPID lama (permintaan Kabid, Des 2026),
+  // supaya arti tiap kartu langsung terbaca (mis. diterima hijau, ditolak merah). Tiga per baris: dokumen, permohonan,
+  // kategori informasi. Kelas warna ditulis utuh agar terbaca Tailwind.
+  $statistik = [
+    ['Jumlah Dokumen', 'file-text', $totalDokumen, 'bg-blue-50 text-blue-600'],
+    ['Jumlah Unduhan', 'download', $totalUnduh, 'bg-indigo-50 text-indigo-600'],
+    ['Jumlah Dokumen Dilihat', 'eye', $totalLihat, 'bg-purple-50 text-purple-600'],
+    ['Jumlah Permohonan Informasi', 'mail', $permohonan->total, 'bg-green-50 text-green-600'],
+    ['Jumlah Permohonan Diterima', 'check-circle', $permohonan->disetujui, 'bg-emerald-50 text-emerald-600'],
+    ['Jumlah Permohonan Ditolak', 'x-circle', $permohonan->ditolak, 'bg-rose-50 text-rose-600'],
+    ['Jumlah Informasi Berkala', 'calendar', $kategori['informasi-berkala']['jumlah'], 'bg-orange-50 text-orange-600'],
+    ['Jumlah Informasi Serta Merta', 'bell', $kategori['informasi-serta-merta']['jumlah'], 'bg-red-50 text-red-600'],
+    ['Jumlah Informasi Setiap Saat', 'clock', $kategori['informasi-setiap-saat']['jumlah'], 'bg-teal-50 text-teal-600'],
+  ];
+  // Saluran bantuan: [alamat, ikon, judul, keterangan, situs lain?]. Form kontak = seksi terakhir beranda (pesan ke /admin/pesan).
+  $bantuan = [
+    ['https://chatina.kendarikota.go.id', 'message-circle', 'Tanya Chatina', 'Asisten virtual Kota Kendari yang siap menjawab pertanyaan Anda.', true],
+    ['/#kontak', 'mail', 'Form kontak', 'Kirim pertanyaan atau saran; tim Diskominfo membalas lewat email.', false],
+    ['/ppid/profil', 'book-open', 'Profil PPID', 'Tugas, wewenang, dan maklumat pelayanan PPID Kota Kendari.', false],
+  ];
 @endphp
 
 {{-- Hub Layanan Informasi Publik (PPID) dalam dunia beranda: cari dokumen publik (lintas kategori, dengan penjelasan
-     kategori), tiga tugas warga di kartu navy, alur & janji layanan, laporan layanan satu kalimat, bantuan. --}}
+     kategori), tiga tugas warga di kartu navy, kartu statistik, alur & janji layanan, bantuan. --}}
 <div>
   <x-kendari-kita.kerangka judul="Layanan Informasi" aksen="Publik" :keterangan="$keterangan" href="/ppid" :menu="DataPpid::MENU"
     :remah="[['PPID', null]]" label-nav="Halaman PPID" :tetangga="false" ringkas>
@@ -77,6 +97,25 @@
       </section>
     </div>
 
+    {{-- Statistik: grid 3×3 (dokumen, permohonan, kategori informasi). Ponsel satu kolom; tablet ikon di atas angka
+         supaya tiga kolom tetap muat; desktop ikon di samping. --}}
+    <section aria-labelledby="judul-statistik-ppid" class="mt-12 lg:mt-16">
+      <h2 id="judul-statistik-ppid" class="text-2xl font-light tracking-tight lg:text-[2rem]">Statistik <span class="font-aksen italic text-slate-600">PPID</span></h2>
+      <p class="mt-2 text-sm text-slate-600 lg:text-base">Informasi statistik dokumen dan permohonan informasi publik.</p>
+      <ul class="mt-5 grid gap-3 sm:grid-cols-3 lg:gap-4">
+        @foreach ($statistik as [$label, $ikon, $nilai, $warna])
+          <li class="flex items-center gap-4 rounded-3xl bg-white p-5 ring-1 ring-black/5 sm:flex-col sm:items-start sm:gap-3 lg:flex-row lg:items-center lg:gap-4">
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl {{ $warna }}"><x-ikon :name="$ikon" class="size-5" /></span>
+            {{-- Tablet: angka didorong ke dasar kartu supaya sebaris rata walau labelnya dua baris. --}}
+            <span class="flex min-w-0 flex-col sm:flex-1">
+              <span class="block text-sm leading-snug text-slate-600">{{ $label }}</span>
+              <span class="block pt-0.5 text-2xl font-semibold tabular-nums tracking-tight text-tinta sm:mt-auto">{{ $angka($nilai) }}</span>
+            </span>
+          </li>
+        @endforeach
+      </ul>
+    </section>
+
     <section aria-labelledby="judul-alur" class="mt-12 lg:mt-16">
       <h2 id="judul-alur" class="mb-5 text-2xl font-light tracking-tight lg:text-[2rem]">Alur <span class="font-aksen italic text-slate-600">permohonan</span></h2>
       <ol class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
@@ -90,32 +129,33 @@
       </ol>
     </section>
 
-    <div class="mt-12 grid gap-4 lg:mt-16 lg:grid-cols-12 lg:gap-5">
-      <section aria-labelledby="judul-laporan-layanan" class="rounded-[2rem] bg-white p-6 ring-1 ring-black/5 lg:col-span-8 lg:p-8">
-        <h2 id="judul-laporan-layanan" class="text-xl font-semibold text-tinta">Laporan layanan</h2>
-        <p class="mt-2 max-w-prose leading-relaxed text-slate-700">
-          Sejauh ini <b class="font-semibold tabular-nums text-tinta">{{ $angka($permohonan->total) }}</b> permohonan informasi masuk:
-          <b class="font-semibold tabular-nums text-tinta">{{ $angka($permohonan->disetujui) }}</b> disetujui,
-          <b class="font-semibold tabular-nums text-tinta">{{ $angka($permohonan->ditolak) }}</b> ditolak, dan
-          <b class="font-semibold tabular-nums text-tinta">{{ $angka($permohonan->diproses) }}</b> sedang diproses.
-          Dokumen publik di portal ini sudah dilihat <b class="font-semibold tabular-nums text-tinta">{{ $angka($totalLihat) }}</b> kali.
-        </p>
-      </section>
-      <section aria-labelledby="judul-bantuan-ppid" class="rounded-[2rem] bg-white p-6 ring-1 ring-black/5 lg:col-span-4 lg:p-8">
-        <h2 id="judul-bantuan-ppid" class="text-xl font-semibold text-tinta">Butuh bantuan?</h2>
-        <ul class="mt-3 space-y-1 text-sm">
-          <li>
-            <a href="https://chatina.kendarikota.go.id" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 font-semibold text-nthmain hover:underline">
-              <x-ikon name="mail" class="size-4" /> Tanya Chatina, asisten virtual Kota Kendari<span class="sr-only"> (tab baru)</span>
-            </a>
-          </li>
-          <li>
-            <a href="/ppid/profil" wire:navigate class="inline-flex min-h-10 items-center gap-2 font-semibold text-nthmain hover:underline">
-              <x-ikon name="book-open" class="size-4" /> Profil, tugas, dan maklumat PPID
-            </a>
-          </li>
+    {{-- Bantuan: ilustrasi + judul di kiri, tiga saluran bantuan sebagai kartu krem di kanan (ponsel: bertumpuk).
+         Form kontak menuju /#kontak di beranda; popup beranda tidak muncul bila alamat memuat #bagian. --}}
+    <section aria-labelledby="judul-bantuan-ppid" class="mt-12 rounded-[2rem] bg-white p-6 ring-1 ring-black/5 lg:mt-16 lg:p-8">
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
+        <div class="flex items-center gap-5 lg:col-span-4">
+          <img src="/img/help-img.webp" alt="" width="223" height="240" loading="lazy" decoding="async" class="h-24 w-auto shrink-0 lg:h-28">
+          <div>
+            <h2 id="judul-bantuan-ppid" class="text-xl font-semibold text-tinta lg:text-2xl">Butuh bantuan?</h2>
+            <p class="mt-1 text-sm leading-relaxed text-slate-600">Ada pertanyaan seputar layanan informasi publik? Pilih cara yang paling mudah bagi Anda.</p>
+          </div>
+        </div>
+        <ul class="grid gap-3 sm:grid-cols-3 lg:col-span-8">
+          @foreach ($bantuan as [$href, $ikon, $judul, $isi, $luar])
+            <li>
+              <a href="{{ $href }}" @if ($luar) target="_blank" rel="noopener" @else wire:navigate @endif
+                class="group flex h-full flex-col rounded-3xl bg-krem p-4 transition hover:bg-krem-tua lg:p-5">
+                <span class="flex items-center justify-between">
+                  <span class="flex size-10 items-center justify-center rounded-2xl bg-white text-nthmain"><x-ikon :name="$ikon" class="size-5" /></span>
+                  <x-ikon :name="$luar ? 'external-link' : 'arrow-right'" class="size-4 text-nthmain transition group-hover:translate-x-0.5" />
+                </span>
+                <span class="mt-3 block font-semibold text-tinta group-hover:underline">{{ $judul }}@if ($luar)<span class="sr-only"> (tab baru)</span>@endif</span>
+                <span class="mt-0.5 block text-sm leading-snug text-slate-600">{{ $isi }}</span>
+              </a>
+            </li>
+          @endforeach
         </ul>
-      </section>
-    </div>
+      </div>
+    </section>
   </x-kendari-kita.kerangka>
 </div>

@@ -10,7 +10,7 @@ use Livewire\Component;
 
 /**
  * Hub Layanan Informasi Publik (PPID): cari dokumen publik, tiga tugas warga (minta informasi, lacak status, ajukan
- * keberatan), alur & janji layanan, dan laporan layanan singkat. Profil PPID, daftar informasi, lacak status, dan IPKD
+ * keberatan), alur & janji layanan, dan kartu statistik PPID. Profil PPID, daftar informasi, lacak status, dan IPKD
  * punya halaman sendiri; tautan lama /ppid?menu=... dialihkan ke halaman barunya.
  */
 class Ppid extends Component
@@ -39,14 +39,13 @@ class Ppid extends Component
 
   public function render()
   {
-    $dokumen = DokumenPPID::selectRaw('kategori, COUNT(*) AS jumlah, COALESCE(SUM(total_lihat), 0) AS lihat')
+    $dokumen = DokumenPPID::selectRaw('kategori, COUNT(*) AS jumlah, COALESCE(SUM(total_lihat), 0) AS lihat, COALESCE(SUM(total_unduh), 0) AS unduh')
       ->groupBy('kategori')->get()->keyBy('kategori');
 
     $permohonan = PermohonanInformasi::selectRaw("
         COUNT(*) AS total,
         SUM(status = 'Disetujui') AS disetujui,
-        SUM(status = 'Ditolak') AS ditolak,
-        SUM(status = 'Pending' OR status = '' OR status IS NULL) AS diproses
+        SUM(status = 'Ditolak') AS ditolak
       ")->first();
 
     $deskripsi = Menu::deskripsi('/ppid');
@@ -55,6 +54,7 @@ class Ppid extends Component
       'kategori'   => collect(DataPpid::KATEGORI)->map(fn ($k, $slug) => [...$k, 'slug' => $slug, 'jumlah' => (int) ($dokumen[$slug]->jumlah ?? 0)]),
       'totalDokumen' => (int) $dokumen->sum('jumlah'),
       'totalLihat'   => (int) $dokumen->sum('lihat'),
+      'totalUnduh'   => (int) $dokumen->sum('unduh'),
       'permohonan'   => $permohonan,
       // Keterangan hero dua baris, selaras dengan sub-menu PPID lainnya.
       'keterangan'   => 'Cari dan unduh dokumen informasi publik, ajukan permohonan informasi, lacak statusnya dengan NIK, atau sampaikan keberatan kepada PPID Pemerintah Kota Kendari.',
