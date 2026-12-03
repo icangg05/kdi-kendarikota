@@ -60,12 +60,7 @@
                 'bg-krem-tua text-main' => ! $baris['is_kendari'],
               ])>{{ $monogram($baris['nama']) }}</span>
               <span class="min-w-0">
-                <span class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  {{ $baris['nama'] }}
-                  @if ($baris['is_kendari'])
-                    <span class="rounded-full bg-main px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Tuan rumah</span>
-                  @endif
-                </span>
+                <span class="block">{{ $baris['nama'] }}</span>
                 {{-- Ponsel/tablet kecil: bar komposisi di bawah nama. --}}
                 <span class="mt-1.5 flex h-1.5 overflow-hidden rounded-full bg-krem-tua md:hidden" style="width: {{ round($baris['total'] / $maks * 100, 1) }}%" aria-hidden="true">
                   @foreach ($medali as $kunci => $m)

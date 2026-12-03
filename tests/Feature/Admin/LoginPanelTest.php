@@ -65,6 +65,25 @@ class LoginPanelTest extends TestCase
     $this->get('/admin-porprov/jadwal-hasil')->assertRedirect('/admin-porprov/login');
   }
 
+  /** Sudah login lalu membuka panel lain (halaman maupun login-nya): diarahkan ke dasbor panelnya sendiri. */
+  public function test_akun_yang_membuka_panel_lain_diarahkan_ke_panelnya(): void
+  {
+    $this->actingAs($this->akun('admin-porprov'));
+
+    foreach (['/admin', '/admin/pengumuman', '/admin-ppid/informasi-berkala', '/admin-ipkd', '/admin/login', '/admin-ppid/login'] as $url) {
+      $this->get($url)->assertRedirect('/admin-porprov');
+    }
+    $this->get('/admin')->assertSessionHas('toast.pesan', 'Akun Anda hanya bisa membuka Admin Porprov, jadi diarahkan ke dasbornya.');
+    $this->get('/admin-porprov/jadwal-hasil')->assertOk();
+
+    $this->actingAs($this->akun('admin-opd'));
+    $this->get('/admin-porprov/perolehan-medali')->assertRedirect('/admin-ppid');
+
+    // Peran tanpa panel tetap ditolak.
+    $this->actingAs($this->akun('pengunjung'));
+    $this->get('/admin')->assertForbidden();
+  }
+
   public function test_login_berhasil_lalu_keluar(): void
   {
     $user = $this->akun('admin-kendarikota');

@@ -10,7 +10,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Halaman kontingen Kota Kendari di Porprov XV Sultra 2026: kartu tuan rumah + klasemen kab/kota, lalu jadwal & hasil
+ * Halaman kontingen Kota Kendari di Porprov XV Sultra 2026: kartu Kota Kendari + klasemen kab/kota, lalu jadwal & hasil
  * pertandingan Kendari per hari. Saringan tersimpan di URL (bisa dibagikan): hari, cabor, kata kunci, peraih medali.
  * Tanpa pilihan hari: "Hari ini" selama acara bila ada pertandingan, selain itu semua hari.
  */
@@ -117,10 +117,11 @@ class Porprov extends Component
       'caborAktif'  => $cabor,
       'kata'        => trim($this->cari),
       'tersaring'   => $cabor !== '' || $kata !== [] || $this->medali,
+      'venue'       => DataPorprov::VENUE,
     ])
       ->title('Kontingen Kota Kendari · Porprov XV Sultra 2026')
       ->layoutData([
-        'description' => 'Klasemen perolehan medali, jadwal & hasil pertandingan Kontingen Kota Kendari, tuan rumah Porprov XV Sulawesi Tenggara 2026.',
+        'description' => 'Klasemen perolehan medali, jadwal & hasil pertandingan Kontingen Kota Kendari, serta venue tiap cabang olahraga Porprov XV Sulawesi Tenggara 2026.',
         'image'       => Gambar::pratinjauTautan($popup?->gambar),
       ]);
   }

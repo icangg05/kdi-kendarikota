@@ -22,7 +22,7 @@
   }">
   <div class="container">
     <x-beranda.judul judul="Perolehan Medali" aksen="Porprov XV Sultra 2026"
-      :keterangan="'Klasemen ' . $data['jumlahKontingen'] . ' kabupaten/kota se-Sulawesi Tenggara. Kota Kendari menjadi tuan rumah, ' . $data['jadwalEvent'] . '.'">
+      :keterangan="'Klasemen ' . $data['jumlahKontingen'] . ' kabupaten/kota se-Sulawesi Tenggara. Pertandingan ' . $data['jadwalEvent'] . '.'">
       <x-slot:depan>
         <x-porprov.logo class="w-56 shrink-0 lg:w-60" />
       </x-slot:depan>
@@ -60,7 +60,7 @@
 
     {{-- grid-cols-1 + min-w-0: tabel lebar (bergulir sendiri) tidak boleh melebarkan halaman di ponsel. --}}
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
-      {{-- Kartu tuan rumah: peringkat dan komposisi medali Kota Kendari, atau hitung mundur sebelum acara. --}}
+      {{-- Kartu Kota Kendari: peringkat dan komposisi medali Kota Kendari, atau hitung mundur sebelum acara. --}}
       <div @class(['lg:col-span-4' => $data['sudahDimulai'], 'lg:col-span-5' => ! $data['sudahDimulai']])>
         <x-porprov.kartu-tuan-rumah :data="$data" :fase="\App\Support\Porprov::fase()" :tautan="['/porprov2026', 'Klasemen, jadwal & hasil Kendari']" />
       </div>

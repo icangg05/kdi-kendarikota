@@ -110,6 +110,21 @@ final class Panel
     return null;
   }
 
+  /**
+   * Tujuan akun yang sudah login tetapi membuka panel lain: dasbor panelnya sendiri, dengan toast penjelasan
+   * (mis. petugas Porprov membuka /admin diarahkan ke /admin-porprov). Null bila perannya tidak punya panel.
+   */
+  public static function arahkanKePanelSendiri(User $user): ?string
+  {
+    $milik = self::untukPeran((string) $user->role);
+    if (! $milik) {
+      return null;
+    }
+    session()->flash('toast', ['pesan' => "Akun Anda hanya bisa membuka {$milik->nama}, jadi diarahkan ke dasbornya.", 'jenis' => 'galat']);
+
+    return $milik->rute('dasbor');
+  }
+
   public static function labelPeran(string $peran): string
   {
     return self::LABEL_PERAN[$peran] ?? $peran;

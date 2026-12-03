@@ -5,18 +5,16 @@
   $medali = \App\Support\Porprov::MEDALI;
 @endphp
 
-{{-- Kartu navy tuan rumah (beranda dan /porprov2026): peringkat serif miring, bar komposisi, tiga medali, total.
-     Sebelum medali pertama: "Tuan rumah." + hitung mundur (fase dari App\Support\Porprov::fase). `status`: tampilkan
+{{-- Kartu navy Kota Kendari (beranda dan /porprov2026): peringkat serif miring, bar komposisi, tiga medali, total.
+     Sebelum medali pertama: hitung mundur (fase dari App\Support\Porprov::fase). Tulisan "tuan rumah" sengaja tidak
+     dipakai lagi (permintaan Des 2026); nama berkas komponen dibiarkan. `status`: tampilkan
      status klasemen di kartu (halaman Porprov; di beranda status ada di judul seksi). `tautan`: [href, label] tombol putih. --}}
 <div class="relative h-full overflow-hidden rounded-[2rem] bg-main p-6 text-white lg:p-7">
   <span aria-hidden="true" class="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-white/[0.06]"></span>
   <span aria-hidden="true" class="pointer-events-none absolute -bottom-20 -left-10 size-48 rounded-full bg-white/[0.04]"></span>
 
   <div class="relative flex h-full flex-col">
-    <h3 class="flex flex-wrap items-center gap-2 text-2xl font-semibold leading-tight">
-      Kota Kendari
-      <span class="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white/85">Tuan rumah</span>
-    </h3>
+    <h3 class="text-2xl font-semibold leading-tight">Kota Kendari</h3>
 
     @if ($data['sudahDimulai'] && $kendari && ($kendari['peringkat'] ?? null))
       <div class="mt-6 flex items-end gap-3">
@@ -50,17 +48,17 @@
         </p>
       @endif
     @else
-      <p class="mt-6 font-aksen text-4xl italic leading-tight">Tuan rumah.</p>
       @if ($fase['fase'] === 'pra')
-        <p class="mt-4 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">
+        <p class="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">
           <x-ikon name="calendar-clock" class="size-4" /> {{ $fase['hariLagi'] === 1 ? 'Besok' : $fase['hariLagi'] . ' hari lagi' }}
         </p>
       @elseif ($fase['fase'] === 'berlangsung')
-        <p class="mt-4 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">
+        <p class="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-white/10 px-3 py-1.5 text-sm font-semibold">
           <span class="size-2 rounded-full bg-emerald-400" aria-hidden="true"></span> Hari ke-{{ $fase['hariKe'] }} dari {{ $fase['jumlahHari'] }}
         </p>
       @endif
-      <p class="mt-3 text-sm leading-relaxed text-white/75">Pertandingan {{ $data['jadwalEvent'] }}. Klasemen tampil begitu medali pertama dibagikan.</p>
+      {{-- Tanpa penanda fase (acara selesai tanpa medali tercatat), paragraf ini langsung di bawah nama. --}}
+      <p @class(['text-sm leading-relaxed text-white/75', in_array($fase['fase'], ['pra', 'berlangsung']) ? 'mt-3' : 'mt-6'])>Pertandingan {{ $data['jadwalEvent'] }}. Klasemen tampil begitu medali pertama dibagikan.</p>
     @endif
 
     @if ($tautan)

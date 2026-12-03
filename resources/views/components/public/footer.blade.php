@@ -165,8 +165,9 @@
   </div>
 
   <div class="border-t border-white/10">
-    {{-- pb di ponsel/tablet, pl di desktop: tombol Kontak darurat & Aksesibilitas yang melayang di kiri bawah tidak menutupi baris ini. --}}
-    <div class="container flex flex-col gap-4 pb-36 pt-6 lg:flex-row lg:items-end lg:justify-end lg:pb-6 lg:pl-24 xl:pl-32">
+    {{-- pl di desktop: tombol Kontak darurat & Aksesibilitas yang melayang di kiri bawah tidak menutupi baris ini. Di ponsel
+         tanpa ruang tambahan di bawah (permintaan Des 2026): tombol itu menyingkir saat halaman digulir ke bawah. --}}
+    <div class="container flex flex-col gap-4 py-6 lg:flex-row lg:items-end lg:justify-end lg:pl-24 xl:pl-32">
       <p class="text-xs text-white/60 lg:text-sm">
         Hak cipta &copy; {{ now()->year }} <a href="/" wire:navigate class="hover:underline focus-visible:outline-white">Diskominfo</a> Kota Kendari.
       </p>

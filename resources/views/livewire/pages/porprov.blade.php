@@ -11,11 +11,12 @@
 @endphp
 
 {{-- Porprov XV Sultra 2026 dalam dunia beranda (kerangka ringkas, halaman tersendiri tanpa pil Agenda/Pengumuman/Video,
-     lihat config/menu.php): perolehan medali (kartu navy tuan
-     rumah + klasemen kab/kota, komponen yang sama dengan beranda; sebelum acara: hitung mundur), lalu jadwal & hasil
-     kontingen Kendari per hari dengan saringan cabor, kata kunci, dan peraih medali (tersimpan di URL). --}}
+     lihat config/menu.php): perolehan medali (kartu navy Kota
+     Kendari + klasemen kab/kota, komponen yang sama dengan beranda; sebelum acara: hitung mundur), lalu jadwal & hasil
+     kontingen Kendari per hari dengan saringan cabor, kata kunci, dan peraih medali (tersimpan di URL), lalu daftar
+     venue tiap cabang olahraga. --}}
 <div>
-  <x-kendari-kita.kerangka judul="Porprov XV" aksen="Sultra 2026" :keterangan="'Kontingen Kota Kendari, tuan rumah Pekan Olahraga Provinsi Sulawesi Tenggara, ' . $ringkasan['jadwalEvent'] . '.'"
+  <x-kendari-kita.kerangka judul="Porprov XV" aksen="Sultra 2026" :keterangan="'Kontingen Kota Kendari di Pekan Olahraga Provinsi Sulawesi Tenggara, ' . $ringkasan['jadwalEvent'] . '.'"
     href="/porprov2026" :menu="[]" :remah="[['Porprov XV 2026', null]]" :tetangga="false" ringkas>
     {{-- Logo acara: kanan hero di desktop; di ponsel/tablet hero bertinggi tetap, jadi kartunya di awal isi. --}}
     <x-slot:samping>
@@ -41,7 +42,7 @@
               <h3 class="text-lg font-semibold text-tinta">Yang perlu diketahui</h3>
               <dl class="mt-4 divide-y divide-black/[0.06] text-sm">
                 @foreach ([
-                  ['calendar-days', 'Waktu', $ringkasan['jadwalEvent'] . ', Kota Kendari tuan rumah'],
+                  ['calendar-days', 'Waktu', $ringkasan['jadwalEvent']],
                   ['trophy', 'Peserta', $ringkasan['jumlahKontingen'] . ' kabupaten/kota se-Sulawesi Tenggara'],
                   ['chart-column', 'Klasemen', 'Tampil di halaman ini begitu medali pertama dibagikan, urut emas lalu perak lalu perunggu'],
                   ['clock', 'Jadwal Kendari', $adaJadwal ? 'Sudah tersedia di bawah, waktu dalam WITA' : 'Diumumkan panitia menjelang pembukaan, tampil di bawah'],
@@ -213,6 +214,42 @@
           @endforelse
         </div>
       @endif
+    </section>
+
+    {{-- Venue tiap cabang olahraga (App\Support\Porprov::VENUE, daftar panitia), urut abjad, sebagai tabel berjudul kolom
+         Cabor | Venue dengan garis antarbaris yang tegas. Layar lebar: dibelah dua tabel berdampingan (paruh pertama di
+         kiri) supaya tidak terlalu panjang; di ponsel keduanya bersambung, judul kolom tabel kedua hanya untuk pembaca layar. --}}
+    <section id="venue" aria-labelledby="judul-venue" class="mt-12 scroll-mt-28 lg:mt-16 lg:scroll-mt-32">
+      <div class="mb-5 flex flex-col gap-1 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+        <h2 id="judul-venue" class="text-2xl font-light tracking-tight lg:text-[2rem]">Venue <span class="font-aksen italic text-slate-600">pertandingan</span></h2>
+        <p class="text-sm text-slate-600">{{ count($venue) }} cabang olahraga · urut abjad</p>
+      </div>
+      <div class="rounded-[2rem] bg-white px-5 py-4 ring-1 ring-black/5 sm:px-6 lg:grid lg:grid-cols-2 lg:gap-x-10 lg:px-8 lg:py-6">
+        @foreach (array_chunk($venue, (int) ceil(count($venue) / 2)) as $bagian)
+          <table @class(['w-full table-fixed text-left text-sm', 'max-lg:border-t max-lg:border-black/10' => ! $loop->first])>
+            @if ($loop->first)
+              <caption class="sr-only">Venue pertandingan tiap cabang olahraga Porprov XV Sulawesi Tenggara 2026</caption>
+            @endif
+            {{-- Lebar kolom dikunci di sini: judul kolom tabel kedua tersembunyi di ponsel, jadi tidak bisa jadi patokan. --}}
+            <colgroup><col class="w-2/5"><col></colgroup>
+            <thead @class(['max-lg:sr-only' => ! $loop->first])>
+              <tr class="border-b-2 border-tinta/15 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600">
+                <th scope="col" class="pb-3 pr-4">Cabor</th>
+                <th scope="col" class="pb-3">Venue</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/10">
+              @foreach ($bagian as [$namaCabor, $tempat])
+                <tr class="align-top">
+                  <th scope="row" class="py-3 pr-4 font-semibold text-tinta">{{ $namaCabor }}</th>
+                  <td class="py-3 text-slate-700">{{ $tempat }}</td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        @endforeach
+      </div>
+      <p class="mt-3 text-xs text-slate-600">Sumber: daftar venue pertandingan panitia Porprov XV Sulawesi Tenggara 2026.</p>
     </section>
   </x-kendari-kita.kerangka>
 </div>

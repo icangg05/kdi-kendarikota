@@ -53,8 +53,8 @@ class AkunAdminTest extends TestCase
 
     $this->actingAs($akun);
     $this->get('/admin-ipkd')->assertOk();
-    $this->get('/admin-ppid')->assertForbidden();
-    $this->get('/admin')->assertForbidden();
+    $this->get('/admin-ppid')->assertRedirect('/admin-ipkd');
+    $this->get('/admin')->assertRedirect('/admin-ipkd');
   }
 
   public function test_ubah_peran_dan_validasi(): void

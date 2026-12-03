@@ -889,6 +889,26 @@ body.adm {
   box-shadow: 0 0 0 1px var(--cincin), var(--bayang-naik);
 }
 
+/* Toast naik di atas bilah simpan yang menempel di dasar layar, supaya tidak menutupi tombol Simpan. */
+body:has(.adm-simpan-tetap) .adm-toast-wadah {
+  bottom: 6rem;
+}
+
+/* Ringkasan perubahan yang belum disimpan di bilah simpan (Perolehan medali). */
+.adm-belum-simpan {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--peringatan-teks);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.adm-belum-simpan .lucide {
+  width: 1rem;
+  height: 1rem;
+}
+
 .adm-kisi {
   display: grid;
   gap: 1.5rem;
@@ -2851,18 +2871,11 @@ a.adm-angka__sel:hover {
   font-weight: 600;
 }
 
-.adm-tersimpan {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--sukses-teks);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.adm-tersimpan .lucide {
-  width: 0.875rem;
-  height: 0.875rem;
+/* Sel medali yang sudah diubah tetapi belum disimpan. */
+.adm-masukan--berubah,
+.adm-masukan--berubah:hover {
+  border-color: var(--peringatan-teks);
+  background: var(--peringatan-basuh);
 }
 
 /* ---------- Login ---------- */

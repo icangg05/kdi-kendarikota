@@ -9,9 +9,10 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Pintu halaman panel admin: `panel:{kunci}` (admin|ppid|ipkd|porprov). Tamu diarahkan ke login panel itu, pengguna
- * yang perannya tidak boleh masuk panel ini mendapat 403. Komponen admin memeriksa ulang di setiap request Livewire
- * (App\Livewire\Admin\Komponen::booted), termasuk batas peran per halaman.
+ * Pintu halaman panel admin: `panel:{kunci}` (admin|ppid|ipkd|porprov). Tamu diarahkan ke login panel itu. Pengguna
+ * yang perannya tidak boleh masuk panel ini dan membuka halamannya (GET) diarahkan ke dasbor panelnya sendiri (mis.
+ * petugas Porprov membuka /admin mendarat di /admin-porprov); kiriman (POST dll.) dan peran tanpa panel mendapat 403. Komponen admin memeriksa ulang di setiap request
+ * Livewire (App\Livewire\Admin\Komponen::booted), termasuk batas peran per halaman.
  */
 class PanelAdmin
 {
@@ -24,7 +25,12 @@ class PanelAdmin
       return redirect()->guest($panel->rute('login'));
     }
 
-    abort_unless($panel->bolehMasuk(Auth::user()), 403);
+    if (! $panel->bolehMasuk(Auth::user())) {
+      $tujuan = $request->isMethodSafe() ? Panel::arahkanKePanelSendiri(Auth::user()) : null;
+      abort_unless($tujuan, 403);
+
+      return redirect($tujuan);
+    }
 
     return $next($request);
   }

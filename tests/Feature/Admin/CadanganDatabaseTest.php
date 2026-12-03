@@ -79,11 +79,14 @@ class CadanganDatabaseTest extends TestCase
       ->assertDontSee('Impor database')
       ->assertDontSee('mode-lokal', false);
 
-    $this->get('/admin-ppid/login')->assertDontSee('mode-lokal', false);
     $this->get('/')->assertOk()->assertDontSee('mode-lokal', false);
 
     Livewire::test(Cadangan::class)->call('siapkanImpor')->assertForbidden();
     Livewire::test(Cadangan::class)->call('impor')->assertForbidden();
+
+    // Halaman login dibuka sebagai tamu (yang sudah login diarahkan ke dasbor panelnya).
+    auth()->logout();
+    $this->get('/admin-ppid/login')->assertOk()->assertDontSee('mode-lokal', false);
   }
 
   public function test_mode_lokal_menampilkan_impor_dan_watermark(): void
@@ -102,7 +105,9 @@ class CadanganDatabaseTest extends TestCase
     $this->get('/halaman-yang-tidak-ada-' . uniqid())->assertNotFound()->assertSee('class="mode-lokal"', false);
 
     $this->app['env'] = 'development';
-    $this->get('/admin-porprov/login')->assertSee('class="mode-lokal"', false)->assertSee('Mode development');
+    auth()->logout();
+    $this->get('/admin-porprov/login')->assertOk()->assertSee('class="mode-lokal"', false)->assertSee('Mode development');
+    $this->masuk();
 
     Livewire::test(Cadangan::class)
       ->set('berkas', UploadedFile::fake()->createWithContent('catatan.txt', 'bukan sql'))

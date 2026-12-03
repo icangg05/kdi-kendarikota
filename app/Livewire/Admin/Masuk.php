@@ -14,7 +14,8 @@ use Livewire\Component;
 /**
  * Login panel admin ({panel}/login): ilustrasi khas panel di belakang, judul beraksen, kartu form. Tiga kali salah
  * sandi (per email dan IP, dalam 10 menit) mengunci login 60 detik. Akun yang perannya tidak boleh masuk panel ini
- * ditolak di sini, bukan dibiarkan masuk lalu mendapat 403.
+ * ditolak di sini, bukan dibiarkan masuk lalu mendapat 403. Sudah login: langsung ke dasbor panel ini, atau ke dasbor
+ * panelnya sendiri bila membuka login panel lain.
  */
 #[Layout('layouts.admin-masuk')]
 class Masuk extends Component
@@ -35,9 +36,14 @@ class Masuk extends Component
   public function mount(string $panel)
   {
     $this->panel = Panel::dari($panel)->kunci;
+    $user = Auth::user();
 
-    if (Panel::dari($this->panel)->bolehMasuk(Auth::user())) {
+    if (Panel::dari($this->panel)->bolehMasuk($user)) {
       return $this->redirect(Panel::dari($this->panel)->rute('dasbor'));
+    }
+
+    if ($user && ($tujuan = Panel::arahkanKePanelSendiri($user))) {
+      return $this->redirect($tujuan);
     }
   }
 

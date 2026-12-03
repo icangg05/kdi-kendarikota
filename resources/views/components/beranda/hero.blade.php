@@ -20,8 +20,10 @@
 {{-- Hero beranda (gaya remake): foto kota penuh, judul resmi dengan aksen serif, pencarian berita, penanda slide,
      lalu kartu kaca "hari ini" (agenda terdekat/terakhir, jam WITA, pengumuman terbaru menurut tanggal; data dari Beranda.php).
      Tingginya tinggi minimum, bukan tetap: saat teks diperbesar (panel Aksesibilitas) hero ikut memanjang.
-     Di ponsel kartu kaca digeser menyamping supaya hero tidak terlalu panjang. --}}
-<section class="relative isolate bg-tinta">
+     Di ponsel kartu kaca digeser menyamping supaya hero tidak terlalu panjang.
+     Alpine "cuacaKendari" (app.js) dipasang di <section> karena tombol prakiraan (di kartu, di dalam kotak foto) dan
+     panelnya (melayang di luar kotak foto) sama-sama memakai `buka`. z-10: panel melayang menutupi seksi sesudah hero. --}}
+<section class="relative isolate z-10 bg-tinta" x-data="cuacaKendari">
   <div x-data="slider({ loop: true, effect: 'fade', speed: 1500, bertahap: true, autoplay: { delay: 5000, disableOnInteraction: true } })"
     class="relative flex min-h-[max(560px,min(88svh,760px))] flex-col lg:min-h-[max(680px,min(100svh,920px))]">
     {{-- Hanya slide pertama yang diunduh saat halaman dibuka; sisanya data-src (lihat muatBertahap di app.js). --}}
@@ -73,12 +75,12 @@
 
     {{-- Kartu kaca "hari ini". Ponsel: geser menyamping. Desktop: tiga kartu di tepi bawah foto, dengan jarak kiri-kanan
          minimal 6rem supaya tidak tertutup tombol melayang (kiri bawah, components/public/alat-bantu).
-         Alpine "cuacaKendari" (app.js) mengisi cuaca BMKG di kartu tengah dan panel prakiraan di bawah baris kartu.
+         Alpine "cuacaKendari" (di <section>) mengisi cuaca BMKG di kartu tengah dan panel prakiraan di bawah hero.
          Ponsel: satu baris geser, ketiga kartu sama lebar dan sama tinggi (kartu cuaca diringkas supaya kartu samping
          tidak banyak ruang kosong). Desktop: grid dua baris [auto 1fr]; agenda & pengumuman di baris 1 (tingginya
          mengikuti isi, sama satu sama lain), kartu waktu & cuaca membentang dua baris sehingga kartu yang lebih tinggi
          itu tidak ikut meregangkan kartu samping. --}}
-    <div class="relative z-[3] pb-6 pt-8 lg:pb-8 lg:pt-10" x-data="cuacaKendari">
+    <div class="relative z-[3] pb-6 pt-8 lg:pb-8 lg:pt-10">
       <ul aria-label="Hari ini di Kendari"
         class="grid snap-x snap-mandatory grid-cols-[repeat(3,85%)] grid-rows-1 gap-x-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:grid-cols-[repeat(3,60%)] lg:mx-auto lg:w-[min(64rem,calc(100%-12rem))] lg:grid-cols-[1fr_18rem_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-4 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
         <li class="col-start-2 row-start-1 snap-center lg:col-start-1">
@@ -210,33 +212,45 @@
           </div>
         </li>
       </ul>
+    </div>
+  </div>
 
-      {{-- Panel prakiraan per jam (disclosure, bukan modal): 8 periode BMKG per 3 jam, ±24 jam ke depan. --}}
-      <div id="prakiraan-cuaca" x-show="buka && data" x-collapse x-cloak role="region" aria-label="Prakiraan cuaca per jam"
-        class="px-4 pt-3 lg:mx-auto lg:w-[min(64rem,calc(100%-12rem))] lg:px-0">
-        <div class="{{ $kelasKaca }}">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="text-sm font-semibold">Prakiraan 24 jam ke depan</h2>
-              <p class="mt-0.5 text-xs text-slate-600">
-                <span x-text="data?.lokasi"></span><template x-if="data?.diperbarui"><span> · analisis BMKG <span x-text="data.diperbarui"></span></span></template>
-              </p>
-            </div>
-            <button type="button" x-on:click="buka = false" class="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold text-slate-600 transition hover:bg-black/5">
-              Tutup <x-ikon name="x" class="size-3.5" />
-            </button>
+  {{-- Panel prakiraan per jam (disclosure, bukan modal): 8 periode BMKG per 3 jam, ±24 jam ke depan.
+       Melayang (absolute) tepat di bawah baris kartu dan menutupi awal seksi berikutnya, seperti menu tarik-turun:
+       tinggi hero tidak berubah, jadi foto latar tidak berskala ulang (dulu tampak berubah/zoom dan patah-patah di
+       ponsel) dan tidak muncul pita gelap di bawah foto. Animasinya hanya opacity + geser (murah, tanpa hitung ulang
+       tata letak). Tutup lewat tombol, Escape, atau klik di luar panel (kecuali tombol pembukanya). --}}
+  <div id="prakiraan-cuaca" x-show="buka && data" x-cloak role="region" aria-label="Prakiraan cuaca per jam"
+    x-on:keydown.escape.window="buka = false"
+    x-on:click.outside="if (! $event.target.closest('[aria-controls=prakiraan-cuaca]')) buka = false"
+    x-transition:enter="transition duration-200 ease-out motion-reduce:transition-none"
+    x-transition:enter-start="-translate-y-2 opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
+    x-transition:leave="transition duration-150 ease-in motion-reduce:transition-none"
+    x-transition:leave-start="translate-y-0 opacity-100" x-transition:leave-end="-translate-y-2 opacity-0"
+    class="absolute inset-x-0 top-full z-[4] -mt-3 lg:-mt-5">
+    <div class="px-4 lg:mx-auto lg:w-[min(64rem,calc(100%-12rem))] lg:px-0">
+      <div class="rounded-3xl bg-white p-5 text-tinta shadow-[0_28px_60px_-20px_rgb(0_0_0/0.5)] ring-1 ring-black/5">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h2 class="text-sm font-semibold">Prakiraan 24 jam ke depan</h2>
+            <p class="mt-0.5 text-xs text-slate-600">
+              <span x-text="data?.lokasi"></span><template x-if="data?.diperbarui"><span> · analisis BMKG <span x-text="data.diperbarui"></span></span></template>
+            </p>
           </div>
-          <ul class="mt-3 flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible lg:pb-0">
-            <template x-for="p in (data?.prakiraan ?? [])" :key="(p.hari ?? '') + p.jam">
-              <li class="w-[5.5rem] shrink-0 rounded-2xl bg-white/70 px-2 py-2.5 text-center ring-1 ring-black/5 lg:w-auto">
-                <p class="text-xs font-semibold text-slate-600" translate="no"><span x-text="p.hari ? p.hari + ' ' : ''"></span><span x-text="p.jam"></span></p>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mx-auto mt-1.5 size-7 text-nthmain" x-html="p.svg"></svg>
-                <p translate="no" class="notranslate mt-1 text-lg font-light tabular-nums" x-text="p.suhu + '°'"></p>
-                <p class="mt-0.5 line-clamp-2 text-[11px] leading-tight text-slate-600" x-text="p.kondisi"></p>
-              </li>
-            </template>
-          </ul>
+          <button type="button" x-on:click="buka = false" class="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold text-slate-600 transition hover:bg-black/5">
+            Tutup <x-ikon name="x" class="size-3.5" />
+          </button>
         </div>
+        <ul class="mt-3 flex gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible lg:pb-0">
+          <template x-for="p in (data?.prakiraan ?? [])" :key="(p.hari ?? '') + p.jam">
+            <li class="w-[5.5rem] shrink-0 rounded-2xl bg-white/70 px-2 py-2.5 text-center ring-1 ring-black/5 lg:w-auto">
+              <p class="text-xs font-semibold text-slate-600" translate="no"><span x-text="p.hari ? p.hari + ' ' : ''"></span><span x-text="p.jam"></span></p>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mx-auto mt-1.5 size-7 text-nthmain" x-html="p.svg"></svg>
+              <p translate="no" class="notranslate mt-1 text-lg font-light tabular-nums" x-text="p.suhu + '°'"></p>
+              <p class="mt-0.5 line-clamp-2 text-[11px] leading-tight text-slate-600" x-text="p.kondisi"></p>
+            </li>
+          </template>
+        </ul>
       </div>
     </div>
   </div>

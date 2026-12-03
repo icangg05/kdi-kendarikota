@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Panel /admin-porprov: input medali di tabel, pengaturan, jadwal (tambah, isi hasil, duplikat). Akun petugas: AkunAdminTest. */
+/** Panel /admin-porprov: input medali di tabel (simpan sekaligus), pengaturan, jadwal (tambah, isi hasil, duplikat). Akun petugas: AkunAdminTest. */
 class PorprovAdminTest extends TestCase
 {
   use DatabaseTransactions;
@@ -30,24 +30,39 @@ class PorprovAdminTest extends TestCase
     return $user;
   }
 
-  public function test_input_medali_langsung_di_tabel(): void
+  public function test_input_medali_di_tabel_disimpan_sekaligus(): void
   {
     $this->masuk();
     $kendari = PorprovKontingen::where('slug', 'kota-kendari')->firstOrFail();
+    $lain = PorprovKontingen::where('slug', '!=', 'kota-kendari')->firstOrFail();
     $kendari->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    $lain->update(['emas' => 4, 'perak' => 0, 'perunggu' => 0]);
 
-    $halaman = Livewire::test(Medali::class);
+    $halaman = Livewire::test(Medali::class)
+      ->assertSee('Simpan perubahan')
+      ->assertSet("medali.{$kendari->id}.emas", '0');
 
-    $halaman->call('ubahMedali', $kendari->id, 'emas', '12')->assertHasNoErrors();
-    $this->assertSame(12, $kendari->fresh()->emas);
-    $this->assertNotNull($kendari->fresh()->updated_at);
+    // Mengetik belum menyimpan; Simpan menulis semua sel yang berubah sekaligus.
+    $halaman->set("medali.{$kendari->id}.emas", '12')->set("medali.{$kendari->id}.perunggu", ' 3 ');
+    $this->assertSame(0, $kendari->fresh()->emas);
+    $halaman->call('simpan')->assertHasNoErrors()->assertSet("asli.{$kendari->id}.emas", 12);
+    $this->assertSame([12, 0, 3], array_values($kendari->fresh()->only(['emas', 'perak', 'perunggu'])));
 
+    // Satu isian salah: tidak ada yang disimpan, sel salah ditandai.
     foreach (['-1', '1.5', 'abc', '1000'] as $salah) {
-      $halaman->call('ubahMedali', $kendari->id, 'perak', $salah)->assertHasErrors("medali.{$kendari->id}.perak");
+      $halaman->set("medali.{$kendari->id}.perak", $salah)->set("medali.{$kendari->id}.emas", '20')
+        ->call('simpan')->assertHasErrors("medali.{$kendari->id}.perak");
+      $this->assertSame([12, 0], [$kendari->fresh()->emas, $kendari->fresh()->perak]);
     }
-    $this->assertSame(0, $kendari->fresh()->perak);
 
-    $halaman->call('ubahMedali', $kendari->id, 'emas', '')->assertHasNoErrors();
+    // Sel yang tidak diubah petugas ini tidak menimpa angka baru dari petugas lain.
+    $lain->update(['emas' => 9]);
+    $halaman->set("medali.{$kendari->id}.perak", '1')->set("medali.{$kendari->id}.emas", '')->call('simpan')->assertHasNoErrors();
+    $this->assertSame([0, 1], [$kendari->fresh()->emas, $kendari->fresh()->perak]);
+    $this->assertSame(9, $lain->fresh()->emas);
+
+    // Batalkan membuang isian yang belum disimpan.
+    $halaman->set("medali.{$kendari->id}.emas", '7')->call('batalkan')->assertSet("medali.{$kendari->id}.emas", '0');
     $this->assertSame(0, $kendari->fresh()->emas);
   }
 

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Halaman /porprov2026: kartu tuan rumah, klasemen, jadwal per hari + saringan. Memakai database dev (rollback). */
+/** Halaman /porprov2026: kartu Kota Kendari, klasemen, jadwal per hari + saringan, venue. Memakai database dev (rollback). */
 class PorprovPageTest extends TestCase
 {
   use DatabaseTransactions;
@@ -76,8 +76,12 @@ class PorprovPageTest extends TestCase
     Carbon::setTestNow(Carbon::parse('2026-11-26 09:00', Porprov::TZ));
 
     $this->get('/porprov2026')->assertOk()
-      ->assertSee('Tuan rumah.')
+      ->assertDontSee('Tuan rumah')
+      ->assertDontSee('tuan rumah')
       ->assertSee('10 hari lagi')
+      ->assertSee('Venue')
+      ->assertSee(count(Porprov::VENUE) . ' cabang olahraga')
+      ->assertSee('GOR Apriyani')
       ->assertSee('Jadwal pertandingan belum diumumkan')
       ->assertDontSee('Klasemen kab/kota');
   }

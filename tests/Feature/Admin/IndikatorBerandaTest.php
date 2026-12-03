@@ -138,7 +138,7 @@ class IndikatorBerandaTest extends TestCase
   public function test_halaman_indikator_hanya_untuk_admin_portal(): void
   {
     $this->actingAs(User::create(['name' => 'Uji PPID', 'email' => uniqid('ppid') . '@uji.test', 'password' => 'rahasia123', 'role' => 'admin-ppid']));
-    $this->get(route('admin.indikator'))->assertForbidden();
+    $this->get(route('admin.indikator'))->assertRedirect('/admin-ppid');
 
     $this->masukAdmin();
     $this->get(route('admin.indikator'))->assertOk()->assertSee('Kota dalam angka');

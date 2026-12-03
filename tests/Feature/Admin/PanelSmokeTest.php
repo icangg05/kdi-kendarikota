@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Admin\Panel;
 use App\Models\Direktori;
 use App\Models\DokumenPPID;
 use App\Models\KategoriOPD;
@@ -94,13 +95,14 @@ class PanelSmokeTest extends TestCase
 
   public static function aksesPanel(): array
   {
-    // Tiap peran hanya masuk panelnya sendiri, admin Diskominfo pun tidak masuk panel lain.
+    // Tiap peran hanya masuk panelnya sendiri, admin Diskominfo pun tidak masuk panel lain: membuka panel lain
+    // diarahkan (302) ke dasbor panelnya sendiri.
     $harapan = [
-      'admin-kendarikota' => ['/admin' => 200, '/admin-ppid' => 403, '/admin-ipkd' => 403, '/admin-porprov' => 403],
-      'admin-ppid' => ['/admin' => 403, '/admin-ppid' => 200, '/admin-ipkd' => 403, '/admin-porprov' => 403],
-      'admin-opd' => ['/admin' => 403, '/admin-ppid' => 200, '/admin-ipkd' => 403, '/admin-porprov' => 403],
-      'admin-ipkd' => ['/admin' => 403, '/admin-ppid' => 403, '/admin-ipkd' => 200, '/admin-porprov' => 403],
-      'admin-porprov' => ['/admin' => 403, '/admin-ppid' => 403, '/admin-ipkd' => 403, '/admin-porprov' => 200],
+      'admin-kendarikota' => ['/admin' => 200, '/admin-ppid' => 302, '/admin-ipkd' => 302, '/admin-porprov' => 302],
+      'admin-ppid' => ['/admin' => 302, '/admin-ppid' => 200, '/admin-ipkd' => 302, '/admin-porprov' => 302],
+      'admin-opd' => ['/admin' => 302, '/admin-ppid' => 200, '/admin-ipkd' => 302, '/admin-porprov' => 302],
+      'admin-ipkd' => ['/admin' => 302, '/admin-ppid' => 302, '/admin-ipkd' => 200, '/admin-porprov' => 302],
+      'admin-porprov' => ['/admin' => 302, '/admin-ppid' => 302, '/admin-ipkd' => 302, '/admin-porprov' => 200],
     ];
 
     $kasus = [];
@@ -117,7 +119,16 @@ class PanelSmokeTest extends TestCase
   public function test_matriks_hak_akses_panel(string $role, string $url, int $status): void
   {
     $this->masuk($role);
-    $this->get($url)->assertStatus($status);
+    $this->cekAkses($role, $url, $status);
+  }
+
+  /** 302 = diarahkan ke dasbor panel milik peran itu (membuka panel lain). */
+  private function cekAkses(string $role, string $url, int $status): void
+  {
+    $respons = $this->get($url)->assertStatus($status);
+    if ($status === 302) {
+      $respons->assertRedirect(Panel::untukPeran($role)->rute('dasbor'));
+    }
   }
 
   public static function aksesUrl(): array
@@ -131,8 +142,8 @@ class PanelSmokeTest extends TestCase
       'petugas: halaman petugas sudah dihapus' => ['admin-porprov', '/admin-porprov/petugas', 404],
       'petugas: profil saya' => ['admin-porprov', '/admin-porprov/profile', 200],
       'ipkd: profil saya' => ['admin-ipkd', '/admin-ipkd/profile', 200],
-      'ppid: akun admin' => ['admin-ppid', '/admin/akun-admin', 403],
-      'petugas: cadangan database' => ['admin-porprov', '/admin/cadangan-database', 403],
+      'ppid: akun admin' => ['admin-ppid', '/admin/akun-admin', 302],
+      'petugas: cadangan database' => ['admin-porprov', '/admin/cadangan-database', 302],
       'admin: akun admin' => ['admin-kendarikota', '/admin/akun-admin', 200],
       'admin: cadangan database' => ['admin-kendarikota', '/admin/cadangan-database', 200],
       'petugas: perolehan medali' => ['admin-porprov', '/admin-porprov/perolehan-medali', 200],
@@ -146,7 +157,7 @@ class PanelSmokeTest extends TestCase
   public function test_akses_url_tertentu(string $role, string $url, int $status): void
   {
     $this->masuk($role);
-    $this->get($url)->assertStatus($status);
+    $this->cekAkses($role, $url, $status);
   }
 
   public function test_menu_sidebar_mengikuti_peran(): void

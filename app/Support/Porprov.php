@@ -32,6 +32,60 @@ final class Porprov
     'perunggu' => ['label' => 'Perunggu', 'warna' => '#C27A45', 'gradien' => 'from-[#F0B98C] to-[#B2652D]', 'teks' => 'text-[#542A0B]'],
   ];
 
+  /**
+   * Venue pertandingan per cabang olahraga untuk halaman /porprov2026: [cabor, venue], 46 cabor. Sumber: daftar panitia
+   * "Venue dan Jadwal Pertandingan Porprov XV Sulawesi Tenggara Tahun 2026" (Des 2026). Diurutkan abjad supaya mudah
+   * dicari; huruf kapital dan singkatan dirapikan ("LAP." jadi "Lapangan", "PENTANTLON" jadi "Pentatlon"), isi tetap.
+   */
+  public const VENUE = [
+    ['Akuatik', 'Pantai Nambo & Gelanggang Renang Brimob'],
+    ['Angkat Berat', 'Aula UPTD Balai Pelatihan Koperasi (Balatkop)'],
+    ['Angkat Besi', 'Aula UPTD Balai Pelatihan Koperasi (Balatkop)'],
+    ['Atletik', 'Lapangan UHO 1 & 2 / Lapangan Benu-Benua'],
+    ['Balap Motor', 'Lanud / MTQ'],
+    ['Berkuda', 'Lapangan Berkuda Agrowisata Cialam'],
+    ['Billiard', 'Kraken Billiard'],
+    ['Binaraga', 'Space The Park'],
+    ['Bola Basket', 'GOR RPM'],
+    ['Bola Voli', 'Bombana'],
+    ['Bridge', 'Aula Diknas'],
+    ['Bulu Tangkis', 'GOR Apriyani'],
+    ['Catur', 'Aula BPMP Sulawesi Tenggara'],
+    ['Dayung', 'SOR Muna'],
+    ['E-Sport', 'K-TOZ'],
+    ['Futsal', 'ASR Sport Center'],
+    ['Gateball', 'Lapangan Bina Marga & SDA'],
+    ['Golf', 'Kolaka'],
+    ['Gulat', 'Lapangan Futsal Hotel Plaza Kubra'],
+    ['Handball', 'ASR Sport Center'],
+    ['Hapkido', 'Space Lippo Plaza'],
+    ['Karate', 'Poltekkes'],
+    ['Kempo', 'GOR Lapangan Benu-Benua'],
+    ['Kick Boxing', 'Aula Dalas Polda Sultra'],
+    ['Menembak', 'Lapangan Tembak Brimob'],
+    ['Minifootball', 'Konawe'],
+    ['MMA', 'GOR Pemuda'],
+    ['Muay Thai', 'GOR Pemuda'],
+    ['Panahan', 'Lapangan UHO'],
+    ['Panjat Tebing', 'Kolaka'],
+    ['Pencak Silat', 'Poltekkes (2 arena)'],
+    ['Pentatlon (eksebisi)', 'Lanud'],
+    ['Petanque', 'Taman Kota Walikota Kendari'],
+    ['Sambo', 'Lapangan Futsal Hotel Plaza Kubra'],
+    ['Selam', 'Pantai Nambo & Gelanggang Renang Brimob'],
+    ['Sepak Bola', 'Konawe Selatan'],
+    ['Sepak Takraw', 'Sport Center UHO'],
+    ['Sepatu Roda', 'MTQ / Baruga'],
+    ['Sepeda', 'Ruas Jalan Gerbang Wisata Toronipa'],
+    ['Softball', 'Kawasan Olahraga Sultra'],
+    ['Taekwondo', 'Aula Manunggal Korem'],
+    ['Tarung Derajat', 'Aula Bapelkes'],
+    ['Tenis Lapangan', 'Lapangan Tenis Korem'],
+    ['Tenis Meja', 'Aula Bahteramas'],
+    ['Tinju', 'Aula Dalas Polda Sultra'],
+    ['Wushu', 'GOR Lapangan Benu-Benua'],
+  ];
+
   /** Key di tabel pengaturan => label. */
   public const PENGATURAN = [
     'porprov_tampil_beranda' => 'Porprov: Tampil di Beranda',

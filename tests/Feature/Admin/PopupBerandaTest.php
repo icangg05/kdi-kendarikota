@@ -131,7 +131,7 @@ class PopupBerandaTest extends TestCase
   public function test_halaman_popup_hanya_untuk_admin_portal(): void
   {
     $this->actingAs(User::create(['name' => 'Uji PPID', 'email' => uniqid('ppid') . '@uji.test', 'password' => 'rahasia123', 'role' => 'admin-ppid']));
-    $this->get(route('admin.popup'))->assertForbidden();
+    $this->get(route('admin.popup'))->assertRedirect('/admin-ppid');
 
     $this->masukAdmin();
     $this->get(route('admin.popup'))->assertOk()->assertSee('Popup beranda');
