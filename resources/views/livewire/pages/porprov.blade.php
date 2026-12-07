@@ -159,45 +159,74 @@
                 @endif
               </div>
 
-              <ol class="divide-y divide-black/[0.06] overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5">
-                @foreach ($g['items'] as $j)
-                  <li wire:key="jadwal-{{ $j['id'] }}" class="flex gap-4 p-4 sm:gap-5 sm:px-6 sm:py-5">
-                    <span class="w-12 shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-main sm:w-14">{{ $j['waktu'] ?? '–' }}</span>
-                    <div class="min-w-0 flex-1 sm:flex sm:items-start sm:justify-between sm:gap-6">
-                      <div class="min-w-0">
-                        <h4 class="text-balance font-semibold leading-snug text-tinta">
-                          {{ $j['peserta'] }}@if ($j['lawan']) <span class="font-normal text-slate-600">vs {{ $j['lawan'] }}</span>@endif
-                        </h4>
-                        <p class="mt-0.5 text-sm text-nthmain"><span class="font-semibold">{{ $j['cabor'] }}</span>@if ($j['nomor'])<span class="text-slate-600"> · {{ $j['nomor'] }}</span>@endif</p>
-                        @if ($j['venue'])
-                          <a href="{{ $j['peta'] }}" target="_blank" rel="noopener" class="mt-0.5 inline-flex min-h-8 items-center gap-1.5 text-sm text-slate-600 underline-offset-4 hover:text-nthmain hover:underline">
-                            <x-ikon name="map-pin" class="size-3.5 shrink-0" /> {{ $j['venue'] }}<span class="sr-only"> (Google Maps, tab baru)</span>
-                          </a>
+              {{-- Tabel ringkas (permintaan Kabid Kominfo, Des 2026). Desktop (md+): kolom Jam | Cabor & nomor | Atlet / tim | Venue |
+                   Hasil. Ponsel: baris yang sama disusun ulang dengan grid (jam di kiri; cabor, atlet, venue, hasil bertumpuk
+                   di kanan lewat col-start-2) dan judul kolom hanya untuk pembaca layar; sel yang kosong disembunyikan. --}}
+              <div class="overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
+                <table class="w-full border-collapse text-left text-sm">
+                  <caption class="sr-only">Jadwal dan hasil pertandingan Kota Kendari, {{ $g['label'] }}</caption>
+                  <thead class="max-md:sr-only">
+                    <tr class="border-b border-black/5 bg-krem/60 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                      <th scope="col" class="w-20 py-2.5 pl-6 pr-3">Jam</th>
+                      <th scope="col" class="w-[26%] py-2.5 pr-4">Cabor &amp; nomor</th>
+                      <th scope="col" class="py-2.5 pr-4">Atlet / tim</th>
+                      <th scope="col" class="w-[20%] py-2.5 pr-4">Venue</th>
+                      <th scope="col" class="w-[22%] py-2.5 pr-6">Hasil</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-black/[0.06]">
+                    @foreach ($g['items'] as $j)
+                      <tr wire:key="jadwal-{{ $j['id'] }}" class="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-4 py-3 transition-colors hover:bg-krem/50 md:table-row md:p-0">
+                        @if ($j['waktu'])
+                          <td class="row-span-4 pt-px font-semibold tabular-nums text-main md:table-cell md:py-3 md:pl-6 md:pr-3 md:align-top">{{ $j['waktu'] }}</td>
+                        @else
+                          {{-- Jam belum ditetapkan panitia: "Menyesuaikan". Di ponsel kolom jam (3rem) terlalu sempit, jadi
+                               tampil sebagai baris pertama rincian. --}}
+                          <td class="col-start-2 text-xs font-semibold text-slate-500 md:table-cell md:whitespace-nowrap md:py-3 md:pl-6 md:pr-3 md:align-top md:leading-5">
+                            <span class="inline-flex items-center gap-1 md:hidden"><x-ikon name="clock" class="size-3.5" /> Jam menyesuaikan</span><span class="max-md:hidden">Menyesuaikan</span>
+                          </td>
                         @endif
-                      </div>
-                      @if ($j['selesai'] || $j['menunggu'])
-                        <div class="mt-2 flex flex-wrap items-center gap-2 sm:mt-0 sm:max-w-[45%] sm:shrink-0 sm:flex-col sm:items-end sm:text-right">
-                          @if ($j['selesai'])
-                            <p class="inline-flex items-center gap-1.5 text-sm font-semibold text-tinta">
-                              @isset($ikonHasil[$j['kelompok']])
-                                <x-ikon :name="$ikonHasil[$j['kelompok']][0]" class="size-4 shrink-0 {{ $ikonHasil[$j['kelompok']][1] }}" />
-                              @endisset
-                              {{ $j['hasil'] }}
-                            </p>
-                            @if ($j['medali'] && isset($paletMedali[$j['medali']]))
-                              <span class="inline-flex items-center gap-1 rounded-full bg-gradient-to-b px-2.5 py-0.5 text-xs font-semibold ring-1 ring-black/5 {{ $paletMedali[$j['medali']]['gradien'] }} {{ $paletMedali[$j['medali']]['teks'] }}">
-                                <x-ikon name="medal" class="size-3.5" /> {{ $paletMedali[$j['medali']]['label'] }}
-                              </span>
-                            @endif
+                        <td class="col-start-2 leading-snug text-nthmain md:table-cell md:py-3 md:pr-4 md:align-top">
+                          <span class="font-semibold">{{ $j['cabor'] }}</span>@if ($j['nomor'])<span class="text-slate-600"> · {{ $j['nomor'] }}</span>@endif
+                        </td>
+                        <td class="col-start-2 text-balance font-semibold leading-snug text-tinta md:table-cell md:py-3 md:pr-4 md:align-top">
+                          {{ $j['peserta'] }}@if ($j['lawan']) <span class="font-normal text-slate-600">vs {{ $j['lawan'] }}</span>@endif
+                        </td>
+                        <td @class(['col-start-2 md:table-cell md:py-3 md:pr-4 md:align-top', 'max-md:hidden' => ! $j['venue']])>
+                          @if ($j['venue'])
+                            <a href="{{ $j['peta'] }}" target="_blank" rel="noopener" class="inline-flex items-start gap-1.5 text-slate-600 underline-offset-4 hover:text-nthmain hover:underline md:text-[13px] md:leading-snug">
+                              <x-ikon name="map-pin" class="mt-0.5 size-3.5 shrink-0" /> <span>{{ $j['venue'] }}<span class="sr-only"> (Google Maps, tab baru)</span></span>
+                            </a>
                           @else
-                            <span class="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">Menunggu hasil</span>
+                            <span class="text-slate-400">–</span>
                           @endif
-                        </div>
-                      @endif
-                    </div>
-                  </li>
-                @endforeach
-              </ol>
+                        </td>
+                        <td @class(['col-start-2 max-md:mt-1 md:table-cell md:py-3 md:pr-6 md:align-top', 'max-md:hidden' => ! $j['selesai'] && ! $j['menunggu']])>
+                          @if ($j['selesai'])
+                            <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <span class="inline-flex items-center gap-1 font-semibold text-tinta">
+                                @isset($ikonHasil[$j['kelompok']])
+                                  <x-ikon :name="$ikonHasil[$j['kelompok']][0]" class="size-4 shrink-0 {{ $ikonHasil[$j['kelompok']][1] }}" />
+                                @endisset
+                                {{ $j['hasil'] }}
+                              </span>
+                              @if ($j['medali'] && isset($paletMedali[$j['medali']]))
+                                <span class="inline-flex items-center gap-1 rounded-full bg-gradient-to-b px-2 py-0.5 text-xs font-semibold ring-1 ring-black/5 {{ $paletMedali[$j['medali']]['gradien'] }} {{ $paletMedali[$j['medali']]['teks'] }}">
+                                  <x-ikon name="medal" class="size-3.5" /> {{ $paletMedali[$j['medali']]['label'] }}
+                                </span>
+                              @endif
+                            </span>
+                          @elseif ($j['menunggu'])
+                            <span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">Menunggu hasil</span>
+                          @else
+                            <span class="text-slate-400">–<span class="sr-only">belum bertanding</span></span>
+                          @endif
+                        </td>
+                      </tr>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
             </div>
           @empty
             <div class="rounded-[2rem] bg-white px-6 py-10 text-center ring-1 ring-black/5 lg:py-14">

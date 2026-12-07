@@ -24,6 +24,15 @@
     nama: @js($klasemen->pluck('nama')->map(fn ($n) => mb_strtolower($n))->values()),
     get kataKunci() { return this.cari.trim().toLowerCase() },
     get adaHasil() { return ! this.kataKunci || this.nama.some((n) => n.includes(this.kataKunci)) },
+    // Jendela medali Kendari per cabor (tabel-klasemen): cabor yang hasil pertandingannya sedang dibuka; null = daftar cabor.
+    rinci: null,
+    lihatRinci(cabor) {
+      this.rinci = cabor;
+      this.$nextTick(() => {
+        this.$refs.gulirCabor.scrollTop = 0;
+        (cabor ? this.$refs.kembaliCabor : this.$refs.gulirCabor).focus({ preventScroll: true });
+      });
+    },
   }">
   <div class="flex flex-col gap-3 border-b border-black/5 p-5 sm:flex-row sm:items-center sm:justify-between lg:px-6">
     <div>
@@ -38,7 +47,8 @@
     </div>
   </div>
 
-  <x-porprov.tabel-klasemen :klasemen="$klasemen" :ringkas="$ringkas" :medali="$medali" :total="$total" />
+  <x-porprov.tabel-klasemen :klasemen="$klasemen" :ringkas="$ringkas" :medali="$medali" :total="$total"
+    :cabor-kendari="$data['caborKendari'] ?? collect()" :status="$data['statusLabel']" />
 
   <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-black/5 px-5 py-4 lg:px-6">
     <p class="max-w-md text-xs text-slate-600">

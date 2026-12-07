@@ -109,4 +109,42 @@ class PorprovKlasemenTest extends TestCase
     $this->assertSame('8 Desember 2026, 19.30 WITA', Porprov::formatWaktu($utc));
     $this->assertNull(Porprov::formatWaktu(null));
   }
+
+  /** Nama cabor yang diketik bebas di jadwal dicocokkan ke cabor rekap medali (jendela medali per cabor). */
+  public function test_cocokkan_cabor_jadwal_ke_cabor_rekap(): void
+  {
+    $rekap = [
+      'Menembak', 'E-Sport', 'Softball', 'Dayung', 'Akuatik', 'Selam', 'Karate', 'Pencak Silat', 'Gulat', 'Sambo', 'Futsal',
+      'Kempo', 'Bola Tangan', 'Taekwondo', 'Muay Thai', 'Angkat Besi', 'Kick Boxing', 'Tinju', 'Tarung Derajat', 'Wushu',
+      'Hapkido', 'Binaraga', 'Balap Motor', 'Panahan', 'Balap Sepeda', 'Tenis Lapangan', 'Sepak Takraw', 'IBCA-MMA', 'Billiard',
+      'Bola Basket', 'Bulu Tangkis', 'Berkuda', 'Bridge', 'Tenis Meja', 'Bola Voli', 'Atletik', 'Petanque', 'Gateball',
+      'Sepatu Roda', 'Catur', 'Sepak Bola', 'Golf', 'Angkat Berat', 'Panjat Tebing', 'Mini Football', 'Pentatlon (eksebisi)',
+    ];
+
+    $kasus = [
+      // Sama persis, beda huruf besar/spasi/tanda baca.
+      'Gulat' => 'Gulat', 'KARATE' => 'Karate', 'Muaythai' => 'Muay Thai', 'Bulutangkis' => 'Bulu Tangkis',
+      'Pencaksilat' => 'Pencak Silat', 'Minifootball' => 'Mini Football', 'IBCA MMA' => 'IBCA-MMA', 'Pentatlon' => 'Pentatlon (eksebisi)',
+      // Nama lain / isi dalam kurung.
+      'Tinju (Boxing)' => 'Tinju', 'Boxing' => 'Tinju', 'MMA' => 'IBCA-MMA', 'Badminton' => 'Bulu Tangkis', 'Renang' => 'Akuatik',
+      'Voli' => 'Bola Voli', 'Sepeda' => 'Balap Sepeda', 'Mini Soccer' => 'Mini Football', 'Tarung Drajat' => 'Tarung Derajat',
+      'Angkat Berat (Powerlifting)' => 'Angkat Berat',
+      // Nama cabor diikuti nomor/kelas.
+      'Karate Kumite Perorangan Putra' => 'Karate', 'Gulat Gaya Bebas' => 'Gulat', 'Bola Voli Pasir' => 'Bola Voli',
+      'Bola Basket 3x3' => 'Bola Basket', 'Wushu Sanda' => 'Wushu', 'Balap Sepeda MTB' => 'Balap Sepeda',
+      'E-Sports Mobile Legends' => 'E-Sport',
+      // Salah ketik kecil.
+      'Taekwondoo' => 'Taekwondo', 'Gatebal' => 'Gateball',
+      // Nama yang mirip tidak tertukar.
+      'Kick Boxing' => 'Kick Boxing', 'Kickboxing' => 'Kick Boxing', 'Angkat Besi' => 'Angkat Besi', 'Angkat Berat' => 'Angkat Berat',
+      'Tenis Meja Ganda Putra' => 'Tenis Meja', 'Tenis' => 'Tenis Lapangan', 'Sepak Bola' => 'Sepak Bola', 'Sepak Takraw' => 'Sepak Takraw',
+      'Balap Motor' => 'Balap Motor', 'Futsal' => 'Futsal',
+      // Bukan cabor.
+      'Upacara Pembukaan' => null, 'Lari Santai' => null,
+    ];
+
+    foreach ($kasus as $jadwal => $harap) {
+      $this->assertSame($harap, Porprov::cocokkanCabor($jadwal, $rekap), "cabor jadwal [$jadwal]");
+    }
+  }
 }

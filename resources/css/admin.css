@@ -819,6 +819,30 @@ body.adm {
   background: var(--bahaya-basuh);
 }
 
+/* Tabel --aksi-ikon (Jadwal & hasil Porprov): tombol aksi ikon saja juga di layar lebar. Teks tombol tetap dibaca
+   pembaca layar, dan `title` tombol jadi tooltip. Di ponsel aturan --aksi-penuh (ubin selebar kartu) yang berlaku. */
+.adm-tabel--aksi-ikon .adm-aksi :is(a, button) {
+  justify-content: center;
+  width: 2rem;
+  min-height: 2rem;
+  padding: 0;
+}
+
+.adm-tabel--aksi-ikon .adm-aksi .lucide {
+  width: 1rem;
+  height: 1rem;
+}
+
+.adm-tabel--aksi-ikon .adm-aksi__teks {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
 /* ---------- Kartu ---------- */
 
 .adm-kartu {

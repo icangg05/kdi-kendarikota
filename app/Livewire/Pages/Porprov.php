@@ -11,7 +11,7 @@ use Livewire\Component;
 
 /**
  * Halaman kontingen Kota Kendari di Porprov XV Sultra 2026: kartu Kota Kendari + klasemen kab/kota, lalu jadwal & hasil
- * pertandingan Kendari per hari. Saringan tersimpan di URL (bisa dibagikan): hari, cabor, kata kunci, peraih medali.
+ * pertandingan Kendari per hari (tanggal terbaru dulu). Saringan tersimpan di URL (bisa dibagikan): hari, cabor, kata kunci, peraih medali.
  * Tanpa pilihan hari: "Hari ini" selama acara bila ada pertandingan, selain itu semua hari.
  */
 class Porprov extends Component
@@ -106,7 +106,7 @@ class Porprov extends Component
     $popup = Popup::where('tautan', 'like', '%/porprov2026%')->latest('updated_at')->first();
 
     return view('livewire.pages.porprov', [
-      'ringkasan'   => [...$ringkasan, 'klasemen' => DataPorprov::klasemen()],
+      'ringkasan'   => [...$ringkasan, 'klasemen' => DataPorprov::klasemen(), 'caborKendari' => DataPorprov::caborKendari()],
       'fase'        => $fase,
       'semua'       => $semua,
       'cocok'       => $cocok,
@@ -126,22 +126,14 @@ class Porprov extends Component
       ]);
   }
 
-  /** "Tim Bola Voli Putri Kota Kendari" -> "Tim Bola Voli Putri" (seluruh halaman sudah tentang kontingen Kendari). */
+  /** Diteruskan ke App\Support\Porprov (dipakai juga oleh jendela medali per cabor di beranda). */
   public static function singkatPeserta(string $atlet): string
   {
-    return str_starts_with($atlet, 'Tim ') ? preg_replace('/\s+Kota Kendari$/u', '', $atlet) : $atlet;
+    return DataPorprov::singkatPeserta($atlet);
   }
 
-  /** menang | kalah | imbang | null, dari awal teks hasil ("Menang 3-0", "Kalah 8-12", "Imbang 1-1"). */
   public static function jenisHasil(?string $hasil): ?string
   {
-    $awal = mb_strtolower(strtok(trim((string) $hasil), ' ') ?: '');
-
-    return match ($awal) {
-      'menang' => 'menang',
-      'kalah' => 'kalah',
-      'imbang', 'seri' => 'imbang',
-      default => null,
-    };
+    return DataPorprov::jenisHasil($hasil);
   }
 }

@@ -1,5 +1,5 @@
 <div class="adm-tumpuk">
-  <x-admin.kepala judul="Perolehan medali" keterangan="{{ $ringkasan['statusLabel'] }} Porprov XV Sultra 2026. Ubah angka di tabel, lalu tekan Simpan perubahan di bawah layar (atau Enter). Peringkat di web dihitung sendiri.">
+  <x-admin.kepala judul="Perolehan medali" keterangan="{{ $ringkasan['statusLabel'] }} Porprov XV Sultra 2026. Ubah angka di tabel, lalu tekan Simpan perubahan di bawah layar (atau Enter). Angka Kota Kendari dihitung dari medali per cabor. Peringkat di web dihitung sendiri.">
     <a href="{{ url('/porprov2026#klasemen') }}" target="_blank" rel="noopener" class="adm-tombol adm-tombol--sekunder"><x-ikon name="external-link" /> Lihat di halaman Porprov</a>
     <button type="button" class="adm-tombol" wire:click="bukaPengaturan"><x-ikon name="settings" /> Pengaturan Porprov</button>
   </x-admin.kepala>
@@ -44,7 +44,8 @@
                 <td data-label="Peringkat" class="tengah kolom-peringkat"><strong>{{ $peringkat[$k->id] ?? '–' }}</strong></td>
                 <td data-label="Kontingen" class="kolom-utama">
                   @if ($kendari)
-                    <strong style="display: inline-flex; align-items: center; gap: .375rem"><x-ikon name="star" /> {{ $k->nama }}</strong><small>Disorot di web</small>
+                    <strong style="display: inline-flex; align-items: center; gap: .375rem"><x-ikon name="star" /> {{ $k->nama }}</strong>
+                    <small>Jumlah medali per cabor · <a href="{{ route('porprov.medali-kendari') }}" wire:navigate>Ubah per cabor</a></small>
                   @else
                     {{ $k->nama }}
                   @endif
@@ -52,12 +53,17 @@
                 @foreach (\App\Livewire\Admin\Porprov\Medali::KOLOM as $kolom => $label)
                   @php($kunci = "medali.{$k->id}.{$kolom}")
                   <td data-label="{{ $label }}" class="tengah kolom-medali">
-                    <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="{{ $label }} {{ $k->nama }}"
-                      class="adm-masukan adm-masukan--angka" :class="{ 'adm-masukan--berubah': beda({{ $k->id }}, '{{ $kolom }}') }"
-                      @error($kunci) style="border-color: var(--bahaya)" aria-invalid="true" @enderror
-                      value="{{ $medali[$k->id][$kolom] ?? $k->{$kolom} }}" wire:model="{{ $kunci }}" wire:key="sel-{{ $k->id }}-{{ $kolom }}"
-                      x-on:focus="$el.select()">
-                    @error($kunci)<span class="adm-galat" style="justify-content: center; margin-top: .25rem">{{ $message }}</span>@enderror
+                    @if ($kendari)
+                      {{-- Tidak diketik di sini: jumlah dari halaman Medali Kendari per cabor. --}}
+                      <strong>{{ $k->{$kolom} }}</strong>
+                    @else
+                      <input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="{{ $label }} {{ $k->nama }}"
+                        class="adm-masukan adm-masukan--angka" :class="{ 'adm-masukan--berubah': beda({{ $k->id }}, '{{ $kolom }}') }"
+                        @error($kunci) style="border-color: var(--bahaya)" aria-invalid="true" @enderror
+                        value="{{ $medali[$k->id][$kolom] ?? $k->{$kolom} }}" wire:model="{{ $kunci }}" wire:key="sel-{{ $k->id }}-{{ $kolom }}"
+                        x-on:focus="$el.select()">
+                      @error($kunci)<span class="adm-galat" style="justify-content: center; margin-top: .25rem">{{ $message }}</span>@enderror
+                    @endif
                   </td>
                 @endforeach
                 <td data-label="Total" class="tengah kolom-total"><strong>{{ $k->emas + $k->perak + $k->perunggu }}</strong></td>

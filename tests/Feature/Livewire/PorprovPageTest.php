@@ -6,6 +6,7 @@ use App\Livewire\Pages\Porprov as HalamanPorprov;
 use App\Models\Popup;
 use App\Models\PorprovJadwal;
 use App\Models\PorprovKontingen;
+use App\Models\PorprovMedaliCabor;
 use App\Support\Porprov;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
@@ -91,6 +92,63 @@ class PorprovPageTest extends TestCase
     PorprovKontingen::where('slug', Porprov::SLUG_KENDARI)->update(['emas' => 3]);
 
     $this->get('/porprov2026')->assertOk()->assertSee('Klasemen kab/kota')->assertSee('#1');
+  }
+
+  /** Khusus Kota Kendari: barisnya membuka jendela medali per cabor (hanya cabor bermedali, emas terbanyak dulu). */
+  public function test_baris_kendari_membuka_rincian_per_cabor(): void
+  {
+    PorprovMedaliCabor::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    PorprovMedaliCabor::where('cabor', 'Tinju')->update(['perunggu' => 4]);
+    PorprovMedaliCabor::where('cabor', 'Gulat')->update(['emas' => 4, 'perunggu' => 5]);
+    Porprov::sinkronkanKendari();
+
+    $this->assertSame(['Gulat', 'Tinju'], Porprov::caborKendari()->pluck('cabor')->all());
+
+    $halaman = $this->get('/porprov2026')->assertOk()
+      ->assertSeeHtml('x-ref="caborKendari"')
+      ->assertSee('Medali Kota Kendari per cabor')
+      ->assertSeeInOrder(['Gulat', 'Tinju', 'Total Kota Kendari'])
+      ->getContent();
+    $this->assertSame(1, substr_count($halaman, '$refs.caborKendari.showModal()'), 'hanya baris Kota Kendari yang bisa diklik');
+    $jendela = strstr(strstr($halaman, 'x-ref="caborKendari"'), '</dialog>', true);
+    $this->assertStringContainsString('Gulat', $jendela);
+    $this->assertStringNotContainsString('Dayung', $jendela, 'cabor tanpa medali tidak tampil');
+
+    // Belum ada medali per cabor: baris Kendari biasa, tanpa jendela.
+    PorprovMedaliCabor::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    PorprovKontingen::where('slug', '!=', Porprov::SLUG_KENDARI)->limit(1)->update(['emas' => 1]);
+    $this->get('/porprov2026')->assertOk()->assertSee('Klasemen kab/kota')->assertDontSeeHtml('caborKendari');
+  }
+
+  /** Klik cabor di jendela per cabor: hasil pertandingan cabor itu dicari dari Jadwal & hasil menurut nama cabor. */
+  public function test_cabor_di_jendela_menampilkan_hasil_pertandingannya(): void
+  {
+    PorprovMedaliCabor::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    PorprovMedaliCabor::where('cabor', 'Tinju')->update(['emas' => 1, 'perunggu' => 1]);
+    PorprovMedaliCabor::where('cabor', 'Golf')->update(['perunggu' => 1]);
+    Porprov::sinkronkanKendari();
+
+    // Nama cabor di jadwal diketik bebas; yang belum ada hasilnya dan cabor lain tidak ikut.
+    $this->jadwal('2026-12-04', '09:00', 'Tinju (Boxing)', 'Petinju Menang', 'Menang angka');
+    $this->jadwal('2026-12-05', '10:00', 'Tinju (Boxing)', 'Petinju Emas', 'Juara 1', 'emas');
+    $this->jadwal('2026-12-06', '11:00', 'Tinju (Boxing)', 'Petinju Belum Tanding');
+    $this->jadwal('2026-12-05', '08:00', 'Kick Boxing', 'Atlet Kick Boxing', 'Menang');
+
+    $tinju = Porprov::caborKendari()->firstWhere('cabor', 'Tinju')['hasil'];
+    $this->assertSame(['Petinju Emas', 'Petinju Menang'], $tinju->pluck('peserta')->all(), 'peraih medali dulu');
+    $this->assertSame('Sab, 5 Des', $tinju[0]['tanggal']);
+    $this->assertSame('menang', $tinju[1]['kelompok']);
+    $this->assertTrue(Porprov::caborKendari()->firstWhere('cabor', 'Golf')['hasil']->isEmpty());
+
+    $halaman = $this->get('/porprov2026')->assertOk()->getContent();
+    $jendela = strstr(strstr($halaman, 'x-ref="caborKendari"'), '</dialog>', true);
+    $this->assertStringContainsString("lihatRinci('Tinju')", $jendela);
+    $this->assertStringContainsString('2 hasil pertandingan', $jendela);
+    $this->assertStringContainsString('Petinju Emas', $jendela);
+    $this->assertStringContainsString('Menang angka', $jendela);
+    $this->assertStringNotContainsString('Petinju Belum Tanding', $jendela);
+    $this->assertStringNotContainsString('Atlet Kick Boxing', $jendela);
+    $this->assertStringContainsString('Belum ada hasil pertandingan Golf yang tercatat', $jendela);
   }
 
   public function test_saringan_hari_cari_medali_dan_menunggu_hasil(): void

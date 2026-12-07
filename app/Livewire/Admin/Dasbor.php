@@ -149,7 +149,8 @@ class Dasbor extends Komponen
     $kendari = $ringkasan['kendari'] ?? null;
 
     $pintasan = [
-      ['label' => 'Perbarui perolehan medali', 'ket' => 'Ketik angka medali tiap kontingen, tersimpan otomatis.', 'ikon' => 'trophy', 'url' => $p->rute('medali')],
+      ['label' => 'Perbarui medali Kendari per cabor', 'ket' => 'Salin angka dari rekap Kendari; total di klasemen ikut berubah.', 'ikon' => 'list-ordered', 'url' => $p->rute('medali-kendari')],
+      ['label' => 'Perbarui perolehan kab/kota', 'ket' => 'Ketik angka medali kab/kota lain, lalu Simpan.', 'ikon' => 'trophy', 'url' => $p->rute('medali')],
       ['label' => 'Tambah jadwal pertandingan', 'ket' => 'Jadwal atlet Kendari, lalu isi hasilnya setelah bertanding.', 'ikon' => 'calendar-days', 'url' => $p->rute('jadwal', ['tambah' => 1])],
       ['label' => 'Lihat halaman Porprov', 'ket' => 'Periksa klasemen dan jadwal seperti yang dilihat warga.', 'ikon' => 'external-link', 'url' => url('/porprov2026')],
     ];
@@ -157,9 +158,9 @@ class Dasbor extends Komponen
     return [
       [
         ['label' => 'Peringkat Kota Kendari', 'ikon' => 'trophy', 'nilai' => $kendari['peringkat'] ?? '–', 'ket' => "{$ringkasan['statusLabel']} dari {$ringkasan['jumlahKontingen']} kontingen", 'url' => $p->rute('medali')],
-        ['label' => 'Emas', 'ikon' => 'medal', 'nilai' => $kendari['emas'] ?? 0, 'ket' => 'Medali emas Kendari', 'url' => $p->rute('medali')],
-        ['label' => 'Perak', 'ikon' => 'medal', 'nilai' => $kendari['perak'] ?? 0, 'ket' => 'Medali perak Kendari', 'url' => $p->rute('medali')],
-        ['label' => 'Perunggu', 'ikon' => 'medal', 'nilai' => $kendari['perunggu'] ?? 0, 'ket' => 'Medali perunggu Kendari', 'url' => $p->rute('medali')],
+        ['label' => 'Emas', 'ikon' => 'medal', 'nilai' => $kendari['emas'] ?? 0, 'ket' => 'Medali emas Kendari', 'url' => $p->rute('medali-kendari')],
+        ['label' => 'Perak', 'ikon' => 'medal', 'nilai' => $kendari['perak'] ?? 0, 'ket' => 'Medali perak Kendari', 'url' => $p->rute('medali-kendari')],
+        ['label' => 'Perunggu', 'ikon' => 'medal', 'nilai' => $kendari['perunggu'] ?? 0, 'ket' => 'Medali perunggu Kendari', 'url' => $p->rute('medali-kendari')],
       ],
       $pintasan,
       'Kota Kendari di Porprov XV' . ($ringkasan['diperbarui'] ? " · diperbarui {$ringkasan['diperbarui']}" : ''),

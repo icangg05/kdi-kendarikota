@@ -95,5 +95,6 @@ Route::prefix('admin-porprov')->name('porprov.')->middleware('panel:porprov')->g
   Route::livewire('/', Admin\Dasbor::class)->defaults('panel', 'porprov')->name('dasbor');
   Route::livewire('/profile', Admin\Profil::class)->defaults('panel', 'porprov')->name('profil');
   Route::livewire('/perolehan-medali', Porprov\Medali::class)->name('medali');
+  Route::livewire('/medali-kendari', Porprov\MedaliCabor::class)->name('medali-kendari');
   Route::livewire('/jadwal-hasil', Porprov\Jadwal::class)->name('jadwal');
 });

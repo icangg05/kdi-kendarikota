@@ -231,6 +231,7 @@ final class Panel
         '' => [
           $this->item('Dasbor', 'layout-dashboard', 'dasbor'),
           $this->item('Perolehan medali', 'trophy', 'medali'),
+          $this->item('Medali Kendari per cabor', 'list-ordered', 'medali-kendari'),
           $this->item('Jadwal & hasil', 'calendar-days', 'jadwal'),
         ],
         'Akun' => [

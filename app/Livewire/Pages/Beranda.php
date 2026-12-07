@@ -80,7 +80,7 @@ class Beranda extends Component
         $ringkasan = Porprov::ringkasan();
 
         return $ringkasan['tampilBeranda']
-          ? [...$ringkasan, 'klasemen' => Porprov::klasemen()]
+          ? [...$ringkasan, 'klasemen' => Porprov::klasemen(), 'caborKendari' => Porprov::caborKendari()]
           : null;
       }, null),
     ]);

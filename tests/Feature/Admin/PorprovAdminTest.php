@@ -4,15 +4,17 @@ namespace Tests\Feature\Admin;
 
 use App\Livewire\Admin\Porprov\Jadwal;
 use App\Livewire\Admin\Porprov\Medali;
+use App\Livewire\Admin\Porprov\MedaliCabor;
 use App\Models\Pengaturan;
 use App\Models\PorprovJadwal;
 use App\Models\PorprovKontingen;
+use App\Models\PorprovMedaliCabor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-/** Panel /admin-porprov: input medali di tabel (simpan sekaligus), pengaturan, jadwal (tambah, isi hasil, duplikat). Akun petugas: AkunAdminTest. */
+/** Panel /admin-porprov: input medali di tabel (simpan sekaligus), medali Kendari per cabor, pengaturan, jadwal (tambah, isi hasil, duplikat). Akun petugas: AkunAdminTest. */
 class PorprovAdminTest extends TestCase
 {
   use DatabaseTransactions;
@@ -33,37 +35,80 @@ class PorprovAdminTest extends TestCase
   public function test_input_medali_di_tabel_disimpan_sekaligus(): void
   {
     $this->masuk();
-    $kendari = PorprovKontingen::where('slug', 'kota-kendari')->firstOrFail();
-    $lain = PorprovKontingen::where('slug', '!=', 'kota-kendari')->firstOrFail();
-    $kendari->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    [$satu, $lain] = PorprovKontingen::where('slug', '!=', 'kota-kendari')->orderBy('id')->take(2)->get()->all();
+    $satu->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
     $lain->update(['emas' => 4, 'perak' => 0, 'perunggu' => 0]);
 
     $halaman = Livewire::test(Medali::class)
       ->assertSee('Simpan perubahan')
-      ->assertSet("medali.{$kendari->id}.emas", '0');
+      ->assertSet("medali.{$satu->id}.emas", '0');
 
     // Mengetik belum menyimpan; Simpan menulis semua sel yang berubah sekaligus.
-    $halaman->set("medali.{$kendari->id}.emas", '12')->set("medali.{$kendari->id}.perunggu", ' 3 ');
-    $this->assertSame(0, $kendari->fresh()->emas);
-    $halaman->call('simpan')->assertHasNoErrors()->assertSet("asli.{$kendari->id}.emas", 12);
-    $this->assertSame([12, 0, 3], array_values($kendari->fresh()->only(['emas', 'perak', 'perunggu'])));
+    $halaman->set("medali.{$satu->id}.emas", '12')->set("medali.{$satu->id}.perunggu", ' 3 ');
+    $this->assertSame(0, $satu->fresh()->emas);
+    $halaman->call('simpan')->assertHasNoErrors()->assertSet("asli.{$satu->id}.emas", 12);
+    $this->assertSame([12, 0, 3], array_values($satu->fresh()->only(['emas', 'perak', 'perunggu'])));
 
     // Satu isian salah: tidak ada yang disimpan, sel salah ditandai.
     foreach (['-1', '1.5', 'abc', '1000'] as $salah) {
-      $halaman->set("medali.{$kendari->id}.perak", $salah)->set("medali.{$kendari->id}.emas", '20')
-        ->call('simpan')->assertHasErrors("medali.{$kendari->id}.perak");
-      $this->assertSame([12, 0], [$kendari->fresh()->emas, $kendari->fresh()->perak]);
+      $halaman->set("medali.{$satu->id}.perak", $salah)->set("medali.{$satu->id}.emas", '20')
+        ->call('simpan')->assertHasErrors("medali.{$satu->id}.perak");
+      $this->assertSame([12, 0], [$satu->fresh()->emas, $satu->fresh()->perak]);
     }
 
     // Sel yang tidak diubah petugas ini tidak menimpa angka baru dari petugas lain.
     $lain->update(['emas' => 9]);
-    $halaman->set("medali.{$kendari->id}.perak", '1')->set("medali.{$kendari->id}.emas", '')->call('simpan')->assertHasNoErrors();
-    $this->assertSame([0, 1], [$kendari->fresh()->emas, $kendari->fresh()->perak]);
+    $halaman->set("medali.{$satu->id}.perak", '1')->set("medali.{$satu->id}.emas", '')->call('simpan')->assertHasNoErrors();
+    $this->assertSame([0, 1], [$satu->fresh()->emas, $satu->fresh()->perak]);
     $this->assertSame(9, $lain->fresh()->emas);
 
     // Batalkan membuang isian yang belum disimpan.
-    $halaman->set("medali.{$kendari->id}.emas", '7')->call('batalkan')->assertSet("medali.{$kendari->id}.emas", '0');
-    $this->assertSame(0, $kendari->fresh()->emas);
+    $halaman->set("medali.{$satu->id}.emas", '7')->call('batalkan')->assertSet("medali.{$satu->id}.emas", '0');
+    $this->assertSame(0, $satu->fresh()->emas);
+  }
+
+  /** Angka Kota Kendari tidak diketik di Perolehan medali: hanya tampil, isian dikirim paksa pun diabaikan. */
+  public function test_kendari_tidak_diisi_langsung_di_perolehan_medali(): void
+  {
+    $this->masuk();
+    $kendari = PorprovKontingen::where('slug', 'kota-kendari')->firstOrFail();
+    $sebelum = $kendari->only(['emas', 'perak', 'perunggu']);
+
+    Livewire::test(Medali::class)
+      ->assertSee('Ubah per cabor')
+      ->assertDontSeeHtml("aria-label=\"Emas {$kendari->nama}\"")
+      ->assertSet("asli.{$kendari->id}", null)
+      ->set("medali.{$kendari->id}.emas", '99')
+      ->call('simpan');
+
+    $this->assertSame($sebelum, $kendari->fresh()->only(['emas', 'perak', 'perunggu']));
+  }
+
+  /** Medali Kendari per cabor: Simpan sekaligus, lalu medali Kota Kendari di klasemen = jumlah semua cabor. */
+  public function test_medali_per_cabor_menjadi_total_kendari(): void
+  {
+    $this->masuk();
+    PorprovMedaliCabor::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    [$dayung, $gulat] = PorprovMedaliCabor::whereIn('cabor', ['Dayung', 'Gulat'])->orderBy('urutan')->get()->all();
+    $kendari = PorprovKontingen::where('slug', 'kota-kendari')->firstOrFail();
+    $kendari->update(['emas' => 50, 'updated_at' => '2026-12-01 08:00:00']);
+
+    $halaman = Livewire::test(MedaliCabor::class)
+      ->assertSee('Medali Kendari per cabor')->assertSee('Dayung')->assertSee('Pentatlon (eksebisi)')
+      ->assertSeeHtml('adm-tabel adm-tabel--medali')
+      ->set("medali.{$dayung->id}.emas", '3')->set("medali.{$dayung->id}.perak", '4')
+      ->set("medali.{$gulat->id}.emas", '4')->set("medali.{$gulat->id}.perunggu", '5')
+      ->call('simpan')->assertHasNoErrors();
+
+    $this->assertSame([3, 4, 0], array_values($dayung->fresh()->only(['emas', 'perak', 'perunggu'])));
+    $this->assertSame([7, 4, 5], array_values($kendari->fresh()->only(['emas', 'perak', 'perunggu'])));
+    $this->assertTrue($kendari->fresh()->updated_at->isToday(), 'waktu "Diperbarui" di web ikut berganti');
+
+    // Isian salah: tidak ada yang tersimpan, total Kendari tetap.
+    $halaman->set("medali.{$dayung->id}.emas", 'x')->set("medali.{$gulat->id}.emas", '9')
+      ->call('simpan')->assertHasErrors("medali.{$dayung->id}.emas");
+    $this->assertSame(7, $kendari->fresh()->emas);
+    $this->assertSame(4, $gulat->fresh()->emas);
   }
 
   /** Kartu ponsel: aksi jadwal ikon selebar kartu, baris kosong (jam/lawan/hasil) ditandai .kosong; medali berubin. */
@@ -74,7 +119,7 @@ class PorprovAdminTest extends TestCase
     PorprovJadwal::create(['tanggal' => '2099-01-02', 'cabor' => 'Karate', 'atlet' => $atlet]);
 
     Livewire::test(Jadwal::class)->set('cari', $atlet)
-      ->assertSeeHtml('adm-tabel adm-tabel--aksi-penuh adm-tabel--jadwal')
+      ->assertSeeHtml('adm-tabel adm-tabel--aksi-penuh adm-tabel--aksi-ikon adm-tabel--jadwal')
       ->assertSeeHtml('<span class="adm-aksi__teks">Isi hasil</span>')
       ->assertSeeHtml('<span class="adm-aksi__teks">Duplikat</span>')
       ->assertSeeHtml('class="kolom-jam kosong"')->assertSeeHtml('class="kolom-lawan kosong"')->assertSeeHtml('class="kolom-hasil kosong"');

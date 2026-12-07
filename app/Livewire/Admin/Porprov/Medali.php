@@ -9,30 +9,22 @@ use App\Support\Porprov;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Once;
 use Illuminate\Validation\Rule;
-use Livewire\Attributes\Locked;
 
 /**
  * Perolehan medali 17 kontingen (diisi lewat migrasi; tidak ditambah/dihapus di sini). Petugas mengetik angka langsung
  * di tabel, lalu menekan Simpan di bilah yang menempel di dasar layar (atau Enter); semua angka yang diubah tersimpan
  * sekaligus. Sebelumnya tiap sel tersimpan otomatis; diganti tombol Simpan atas permintaan (Des 2026). Kendari di atas,
  * sisanya urut nama supaya baris tidak berpindah saat angka diubah; peringkat di web dihitung otomatis
- * (App\Support\Porprov).
+ * (App\Support\Porprov). Angka Kota Kendari hanya tampil: jumlah medali per cabor (MedaliCabor), permintaan Kabid
+ * Kominfo (Des 2026).
  */
 class Medali extends Komponen
 {
+  use IsianMedali;
+
   public const KOLOM = ['emas' => 'Emas', 'perak' => 'Perak', 'perunggu' => 'Perunggu'];
 
   protected string $kunciPanel = 'porprov';
-
-  /** Isian tabel [id kontingen => [emas, perak, perunggu]] berupa teks; terkirim ke server saat Simpan (wire:model). */
-  public array $medali = [];
-
-  /**
-   * Angka tersimpan saat tabel dimuat. Pembanding perubahan: Simpan hanya menulis sel yang diubah petugas ini, jadi
-   * angka yang sementara itu diubah petugas lain di sel lain tidak tertimpa.
-   */
-  #[Locked]
-  public array $asli = [];
 
   public bool $pengaturanTerbuka = false;
 
@@ -48,36 +40,8 @@ class Medali extends Komponen
   /** Simpan semua sel yang berubah. Ada satu isian salah: tidak ada yang disimpan, sel salah ditandai. */
   public function simpan(): void
   {
-    $this->resetErrorBag();
-    $ubah = [];
-
-    foreach ($this->asli as $id => $baris) {
-      foreach (array_keys(self::KOLOM) as $kolom) {
-        $nilai = $this->medali[$id][$kolom] ?? '';
-        $teks = is_scalar($nilai) ? trim((string) $nilai) : '-';
-
-        if ($teks !== '' && ! preg_match('/^\d{1,3}$/', $teks)) {
-          $this->addError("medali.$id.$kolom", 'Isi angka bulat 0–999.');
-
-          continue;
-        }
-
-        $angka = (int) $teks; // dikosongkan = 0
-        if ($angka !== (int) $baris[$kolom]) {
-          $ubah[$id][$kolom] = $angka;
-        }
-      }
-    }
-
-    if ($this->getErrorBag()->isNotEmpty()) {
-      $this->toast('Belum disimpan: ada isian yang bukan angka 0–999 (ditandai merah).', 'galat');
-
-      return;
-    }
-
-    if ($ubah === []) {
-      $this->toast('Tidak ada angka yang berubah.');
-
+    $ubah = $this->perubahanMedali();
+    if (! $ubah) {
       return;
     }
 
@@ -91,16 +55,11 @@ class Medali extends Komponen
     $this->toast(array_sum(array_map('count', $ubah)) . ' angka medali disimpan.');
   }
 
-  /** Buang isian yang belum disimpan dan muat ulang angka terbaru dari database. */
-  public function batalkan(): void
-  {
-    $this->resetErrorBag();
-    $this->muatMedali();
-  }
-
+  /** Kab/kota selain Kendari; angka Kendari tidak masuk isian, jadi tidak bisa ditimpa dari halaman ini. */
   private function muatMedali(): void
   {
     $this->asli = PorprovKontingen::query()
+      ->where('slug', '!=', Porprov::SLUG_KENDARI)
       ->get(['id', ...array_keys(self::KOLOM)])
       ->mapWithKeys(fn (PorprovKontingen $k) => [$k->id => $k->only(array_keys(self::KOLOM))])
       ->all();

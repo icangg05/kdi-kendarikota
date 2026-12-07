@@ -147,6 +147,7 @@ class PanelSmokeTest extends TestCase
       'admin: akun admin' => ['admin-kendarikota', '/admin/akun-admin', 200],
       'admin: cadangan database' => ['admin-kendarikota', '/admin/cadangan-database', 200],
       'petugas: perolehan medali' => ['admin-porprov', '/admin-porprov/perolehan-medali', 200],
+      'petugas: medali kendari per cabor' => ['admin-porprov', '/admin-porprov/medali-kendari', 200],
       'petugas: jadwal & hasil' => ['admin-porprov', '/admin-porprov/jadwal-hasil', 200],
       'admin: tanpa create halaman' => ['admin-kendarikota', '/admin/halaman/create', 404],
       'ppid: tanpa create permohonan' => ['admin-ppid', '/admin-ppid/permohonan-informasi/create', 404],

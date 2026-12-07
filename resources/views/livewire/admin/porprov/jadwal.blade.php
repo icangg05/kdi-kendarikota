@@ -30,7 +30,7 @@
       </x-admin.kosong-daftar>
     @else
       <div class="adm-tabel-wadah">
-        <table class="adm-tabel adm-tabel--aksi-penuh adm-tabel--jadwal">
+        <table class="adm-tabel adm-tabel--aksi-penuh adm-tabel--aksi-ikon adm-tabel--jadwal">
           <thead>
             <tr>
               <x-admin.pilih-semua :data="$data" :terpilih="$terpilih" />
@@ -63,9 +63,9 @@
                 </td>
                 <td class="kolom-aksi">
                   <div class="adm-aksi">
-                    <button type="button" wire:click="ubah({{ $j->id }})" title="Ubah atau isi hasil"><x-ikon name="pencil" /><span class="adm-aksi__teks">{{ $selesai ? 'Ubah' : 'Isi hasil' }}</span></button>
+                    <button type="button" wire:click="ubah({{ $j->id }})" title="{{ $selesai ? 'Ubah jadwal & hasil' : 'Isi hasil' }}"><x-ikon name="pencil" /><span class="adm-aksi__teks">{{ $selesai ? 'Ubah' : 'Isi hasil' }}</span></button>
                     <button type="button" wire:click="duplikasi({{ $j->id }})" title="Duplikat jadwal"><x-ikon name="copy" /><span class="adm-aksi__teks">Duplikat</span></button>
-                    <button type="button" class="bahaya" wire:click="konfirmasiHapus({{ $j->id }})"><x-ikon name="trash-2" /><span class="adm-aksi__teks">Hapus</span></button>
+                    <button type="button" class="bahaya" wire:click="konfirmasiHapus({{ $j->id }})" title="Hapus jadwal"><x-ikon name="trash-2" /><span class="adm-aksi__teks">Hapus</span></button>
                   </div>
                 </td>
               </tr>

@@ -322,6 +322,28 @@ html[data-sorot-tautan] body a:not([data-alat-bantu] *) {
 @keyframes jam-kedip { 0% { opacity: 1; } 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .jam-titik { animation: none; } }
 
+/* <dialog> beranimasi (rincian medali Kendari per cabor di klasemen Porprov): masuk memudar sambil naik dan membesar
+   sedikit, latar redup ikut memudar. Menutup dengan kebalikannya hanya di browser yang bisa menahan dialog di top layer
+   selama transisi (overlay); browser lain langsung menutup, supaya dialog tidak sempat melompat ke dalam tabel. */
+.dialog-anim[open] { animation: dialog-masuk 260ms cubic-bezier(0.16, 1, 0.3, 1); }
+.dialog-anim[open]::backdrop { animation: dialog-pudar 260ms ease-out; }
+@keyframes dialog-masuk { from { opacity: 0; transform: translateY(1.25rem) scale(0.96); } }
+@keyframes dialog-pudar { from { opacity: 0; } }
+
+@supports (overlay: auto) {
+  .dialog-anim,
+  .dialog-anim::backdrop {
+    transition: opacity 180ms ease-in, transform 180ms ease-in, overlay 180ms ease-in allow-discrete, display 180ms ease-in allow-discrete;
+  }
+  .dialog-anim:not([open]) { opacity: 0; transform: translateY(0.75rem) scale(0.97); }
+  .dialog-anim:not([open])::backdrop { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-anim[open] { animation-name: dialog-pudar; }
+  .dialog-anim:not([open]) { transform: none; }
+}
+
 html[data-henti-animasi] *,
 html[data-henti-animasi] *::before,
 html[data-henti-animasi] *::after {

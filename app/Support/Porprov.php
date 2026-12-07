@@ -5,9 +5,11 @@ namespace App\Support;
 use App\Models\Pengaturan;
 use App\Models\PorprovJadwal;
 use App\Models\PorprovKontingen;
+use App\Models\PorprovMedaliCabor;
 use DateTimeInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Porprov XV Sulawesi Tenggara 2026: klasemen perolehan medali dan ringkasan
@@ -119,11 +121,188 @@ final class Porprov
     );
   }
 
-  /** Jadwal & hasil kontingen Kendari untuk halaman /porprov2026 (urut tanggal lalu jam). */
+  /**
+   * Rincian medali Kota Kendari per cabor untuk jendela detail di klasemen: hanya cabor yang sudah meraih medali,
+   * urut emas, perak, perunggu (terbanyak dulu), lalu urutan rekap. `hasil` = pertandingan cabor itu di Jadwal & hasil
+   * yang sudah ada hasilnya (tampil saat baris cabor diklik), lihat hasilPerCabor().
+   *
+   * @return Collection<int, array{cabor:string, emas:int, perak:int, perunggu:int, total:int, hasil:Collection}>
+   */
+  public static function caborKendari(): Collection
+  {
+    $semua = PorprovMedaliCabor::query()
+      ->orderByDesc('emas')->orderByDesc('perak')->orderByDesc('perunggu')->orderBy('urutan')
+      ->get();
+    $hasil = self::hasilPerCabor($semua->pluck('cabor')->all());
+
+    return $semua
+      ->filter(fn (PorprovMedaliCabor $c) => $c->emas + $c->perak + $c->perunggu > 0)
+      ->values()
+      ->map(fn (PorprovMedaliCabor $c) => [
+        ...$c->only(['cabor', 'emas', 'perak', 'perunggu']),
+        'total' => $c->emas + $c->perak + $c->perunggu,
+        'hasil' => $hasil->get($c->cabor, collect()),
+      ]);
+  }
+
+  /**
+   * Pertandingan Kendari yang sudah ada hasilnya (teks hasil atau medali), dikelompokkan per cabor rekap medali.
+   * Rekap medali dan Jadwal & hasil tidak terhubung di database, dan nama cabor di jadwal diketik bebas ("Tinju
+   * (Boxing)" untuk "Tinju"), jadi tiap nama cabor jadwal dicocokkan ke cabor rekap yang paling mirip (cocokkanCabor).
+   * Urut: peraih medali dulu (emas, perak, perunggu), lalu tanggal terbaru.
+   *
+   * @param  list<string>  $daftarCabor  nama cabor rekap medali
+   * @return Collection<string, Collection<int, array{tanggal:string, waktu:?string, nomor:?string, peserta:string, lawan:?string, hasil:?string, medali:?string, kelompok:?string}>>
+   */
+  public static function hasilPerCabor(array $daftarCabor): Collection
+  {
+    $urutMedali = array_flip(array_keys(self::MEDALI));
+    $padanan = [];
+
+    return PorprovJadwal::query()
+      ->where(fn ($q) => $q->where(fn ($q) => $q->whereNotNull('hasil')->where('hasil', '!=', ''))->orWhereNotNull('medali'))
+      ->orderByDesc('tanggal')
+      ->orderByRaw('waktu IS NULL, waktu')
+      ->get()
+      ->groupBy(function (PorprovJadwal $j) use (&$padanan, $daftarCabor) {
+        return $padanan[$j->cabor] ??= self::cocokkanCabor($j->cabor, $daftarCabor) ?? '';
+      })
+      ->forget('')
+      ->map(fn (Collection $baris) => $baris
+        ->sortBy(fn (PorprovJadwal $j) => $urutMedali[$j->medali] ?? count($urutMedali), SORT_NUMERIC)
+        ->values()
+        ->map(fn (PorprovJadwal $j) => [
+          'tanggal'  => $j->tanggal->locale('id')->translatedFormat('D, j M'),
+          'waktu'    => $j->waktu ? str_replace(':', '.', substr($j->waktu, 0, 5)) : null,
+          'nomor'    => $j->nomor,
+          'peserta'  => self::singkatPeserta($j->atlet),
+          'lawan'    => $j->lawan,
+          'hasil'    => filled($j->hasil) ? $j->hasil : null,
+          'medali'   => $j->medali,
+          'kelompok' => self::jenisHasil($j->hasil),
+        ]));
+  }
+
+  /**
+   * Nama lain cabor rekap medali yang mungkin diketik di jadwal (nama Inggris, singkatan, ejaan lain).
+   * Ejaan yang hanya beda spasi/tanda baca ("Muaythai", "Bulutangkis", "Minifootball") tidak perlu didaftar.
+   */
+  private const ALIAS_CABOR = [
+    'Tinju'                => ['Boxing'],
+    'IBCA-MMA'             => ['MMA', 'Mixed Martial Arts'],
+    'Akuatik'              => ['Renang', 'Polo Air', 'Loncat Indah'],
+    'Bulu Tangkis'         => ['Badminton'],
+    'Bola Voli'            => ['Voli', 'Volly', 'Voly', 'Volley'],
+    'Bola Basket'          => ['Basket'],
+    'Bola Tangan'          => ['Handball'],
+    'Sepak Bola'           => ['Football', 'Soccer'],
+    'Mini Football'        => ['Mini Soccer'],
+    'Tenis Lapangan'       => ['Tenis', 'Tennis'],
+    'Tenis Meja'           => ['Pingpong', 'Table Tennis'],
+    'Balap Sepeda'         => ['Sepeda', 'Cycling'],
+    'Balap Motor'          => ['Motor', 'Road Race', 'Motocross'],
+    'Angkat Besi'          => ['Weightlifting'],
+    'Angkat Berat'         => ['Powerlifting'],
+    'Panjat Tebing'        => ['Climbing'],
+    'E-Sport'              => ['Esports'],
+    'Billiard'             => ['Biliar', 'Bilyar'],
+    'Binaraga'             => ['Bodybuilding'],
+    'Petanque'             => ['Pentaque'],
+    'Pentatlon (eksebisi)' => ['Pentathlon'],
+    'Tarung Derajat'       => ['Tarung Drajat'],
+    'Sepak Takraw'         => ['Takraw'],
+    'Dayung'               => ['Rowing', 'Kano', 'Canoe', 'Perahu Naga'],
+    'Menembak'             => ['Shooting'],
+    'Panahan'              => ['Archery'],
+    'Catur'                => ['Chess'],
+    'Gulat'                => ['Wrestling'],
+    'Atletik'              => ['Athletics'],
+  ];
+
+  /**
+   * Cabor rekap yang paling cocok dengan nama cabor yang diketik di jadwal; null bila tidak ada yang mirip.
+   * Nama dibandingkan tanpa spasi/tanda baca/huruf besar. Nilai: sama persis (dengan nama atau aliasnya) 100; salah
+   * ketik kecil 85; satu nama termuat di nama lain ("Karate Kumite" memuat "Karate") 50–90 menurut porsi yang cocok,
+   * sehingga "Kick Boxing" tetap ke Kick Boxing (bukan Tinju lewat alias Boxing) dan "Tenis Meja" tidak ke Tenis
+   * Lapangan. Isi dalam kurung pada nama jadwal ikut dicoba sendiri: "Tinju (Boxing)" -> tinjuboxing, tinju, boxing.
+   *
+   * @param  iterable<string>  $daftarCabor
+   */
+  public static function cocokkanCabor(string $caborJadwal, iterable $daftarCabor): ?string
+  {
+    $padat = fn (string $teks): string => preg_replace('/[^a-z0-9]+/', '', Str::lower(Str::ascii($teks)));
+    $tanpaKurung = preg_replace('/\([^)]*\)/', ' ', $caborJadwal);
+    preg_match_all('/\(([^)]*)\)/', $caborJadwal, $dalamKurung);
+    $bentuk = array_filter(array_unique(array_map($padat, [$caborJadwal, $tanpaKurung, ...$dalamKurung[1]])));
+
+    $terbaik = null;
+    $nilaiTerbaik = 0;
+
+    foreach ($daftarCabor as $cabor) {
+      $kunci = array_filter(array_map($padat, [preg_replace('/\([^)]*\)/', ' ', $cabor), ...(self::ALIAS_CABOR[$cabor] ?? [])]));
+
+      foreach ($bentuk as $b) {
+        foreach ($kunci as $k) {
+          [$pendek, $panjang] = strlen($b) <= strlen($k) ? [$b, $k] : [$k, $b];
+          $nilai = match (true) {
+            $b === $k => 100,
+            strlen($pendek) >= 6 && levenshtein($b, $k) <= (strlen($pendek) >= 10 ? 2 : 1) => 85,
+            strlen($pendek) >= 3 && str_contains($panjang, $pendek) => 50 + (int) round(40 * strlen($pendek) / strlen($panjang)),
+            default => 0,
+          };
+
+          if ($nilai > $nilaiTerbaik) {
+            [$terbaik, $nilaiTerbaik] = [$cabor, $nilai];
+          }
+        }
+      }
+    }
+
+    return $nilaiTerbaik >= 55 ? $terbaik : null;
+  }
+
+  /** "Tim Bola Voli Putri Kota Kendari" -> "Tim Bola Voli Putri" (halaman Porprov sudah tentang kontingen Kendari). */
+  public static function singkatPeserta(string $atlet): string
+  {
+    return str_starts_with($atlet, 'Tim ') ? preg_replace('/\s+Kota Kendari$/u', '', $atlet) : $atlet;
+  }
+
+  /** menang | kalah | imbang | null, dari awal teks hasil ("Menang 3-0", "Kalah 8-12", "Imbang 1-1"). */
+  public static function jenisHasil(?string $hasil): ?string
+  {
+    $awal = mb_strtolower(strtok(trim((string) $hasil), ' ') ?: '');
+
+    return match ($awal) {
+      'menang' => 'menang',
+      'kalah' => 'kalah',
+      'imbang', 'seri' => 'imbang',
+      default => null,
+    };
+  }
+
+  /**
+   * Medali Kota Kendari di klasemen = jumlah medali per cabor. Dipanggil setiap per cabor disimpan; updated_at selalu
+   * diperbarui (jadi waktu "Diperbarui" di web), walau jumlahnya tetap.
+   */
+  public static function sinkronkanKendari(): void
+  {
+    $jumlah = PorprovMedaliCabor::query()
+      ->selectRaw('COALESCE(SUM(emas), 0) emas, COALESCE(SUM(perak), 0) perak, COALESCE(SUM(perunggu), 0) perunggu')
+      ->first();
+
+    PorprovKontingen::where('slug', self::SLUG_KENDARI)->update([
+      'emas' => (int) $jumlah->emas,
+      'perak' => (int) $jumlah->perak,
+      'perunggu' => (int) $jumlah->perunggu,
+      'updated_at' => now(),
+    ]);
+  }
+
+  /** Jadwal & hasil kontingen Kendari untuk halaman /porprov2026: tanggal terbaru dulu, dalam sehari urut jam. */
   public static function jadwal(): array
   {
     return PorprovJadwal::query()
-      ->orderBy('tanggal')
+      ->orderByDesc('tanggal')
       ->orderByRaw('waktu IS NULL, waktu')
       ->get()
       ->map(fn (PorprovJadwal $j) => [
