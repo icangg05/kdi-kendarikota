@@ -10,6 +10,7 @@ use App\Models\PorprovJadwal;
 use App\Models\PorprovKontingen;
 use App\Models\PorprovMedaliCabor;
 use App\Models\User;
+use App\Support\Porprov;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -141,6 +142,34 @@ class PorprovAdminTest extends TestCase
 
     $this->assertSame('0', Pengaturan::where('slug', 'porprov_tampil_beranda')->value('value'));
     $this->assertSame('akhir', Pengaturan::where('slug', 'porprov_status')->value('value'));
+  }
+
+  /** Centang "Tampilkan kab/kota selain Kota Kendari": bawaan menyala; dimatikan = tersimpan '0' dan ditandai di halaman. */
+  public function test_centang_tampilkan_kab_kota_lain(): void
+  {
+    $this->masuk();
+    Pengaturan::where('slug', 'porprov_tampil_kontingen_lain')->delete();
+
+    $halaman = Livewire::test(Medali::class)
+      ->assertDontSee('Kab/kota lain disembunyikan dari web')
+      ->call('bukaPengaturan')
+      ->assertSee('Tampilkan kab/kota selain Kota Kendari')
+      ->assertSet('porprov_tampil_kontingen_lain', true)
+      ->set('porprov_tampil_kontingen_lain', false)
+      ->call('simpanPengaturan')
+      ->assertHasNoErrors()
+      ->assertSee('Kab/kota lain disembunyikan dari web');
+
+    $this->assertSame('0', Pengaturan::where('slug', 'porprov_tampil_kontingen_lain')->value('value'));
+    $this->assertSame(['Kota Kendari'], Porprov::untukWeb()['klasemen']->pluck('nama')->all());
+    // Tabel isian admin tetap memuat semua kab/kota.
+    $halaman->assertSee('Kab. Muna')->assertSee('16 kontingen');
+
+    $halaman->call('bukaPengaturan')->assertSet('porprov_tampil_kontingen_lain', false)
+      ->set('porprov_tampil_kontingen_lain', true)->call('simpanPengaturan')
+      ->assertDontSee('Kab/kota lain disembunyikan dari web');
+    $this->assertSame('1', Pengaturan::where('slug', 'porprov_tampil_kontingen_lain')->value('value'));
+    $this->assertSame(16, Porprov::untukWeb()['klasemen']->count());
   }
 
   public function test_jadwal_tambah_isi_hasil_duplikat_dan_validasi(): void

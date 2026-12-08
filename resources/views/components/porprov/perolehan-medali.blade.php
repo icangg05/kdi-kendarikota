@@ -3,6 +3,9 @@
 @php
   $medali = \App\Support\Porprov::MEDALI;
   $klasemen = $data['klasemen'];
+  // Kab/kota lain disembunyikan admin (rekap panitia terlambat): seksi ini hanya tentang Kota Kendari.
+  $lengkap = $data['tampilKontingenLain'];
+  $caborKendari = $data['caborKendari'] ?? collect();
   $total = [
     'emas' => $klasemen->sum('emas'),
     'perak' => $klasemen->sum('perak'),
@@ -14,7 +17,9 @@
 {{-- Seksi beranda: perolehan medali Porprov XV Sultra 2026 (bisa dimatikan dari /admin-porprov).
      Gagasan dari referensi klasemen Porprov Banten & Jabar, disesuaikan tema portal: ubin ringkasan total medali,
      kartu navy Kota Kendari (components/porprov/kartu-tuan-rumah), klasemen berlencana (components/porprov/kartu-klasemen,
-     sama dengan halaman /porprov2026). Ringkas dulu (5 teratas + Kota Kendari); seluruh daerah tampil lewat tombol. --}}
+     sama dengan halaman /porprov2026). Ringkas dulu (5 teratas + Kota Kendari); seluruh daerah tampil lewat tombol.
+     Bila admin menyembunyikan kab/kota lain: tanpa ubin total dan klasemen; di samping kartu Kota Kendari tampil medali
+     Kendari per cabor (components/porprov/cabor-kendari). --}}
 <section id="perolehan-medali" class="scroll-mt-24 pb-16 lg:scroll-mt-28 lg:pb-24"
   x-data x-init="if (location.hash === '#perolehan-medali') {
     const gulir = () => $el.scrollIntoView();
@@ -22,7 +27,7 @@
   }">
   <div class="container">
     <x-beranda.judul judul="Perolehan Medali" aksen="Porprov XV Sultra 2026"
-      :keterangan="'Klasemen ' . $data['jumlahKontingen'] . ' kabupaten/kota se-Sulawesi Tenggara. Pertandingan ' . $data['jadwalEvent'] . '.'">
+      :keterangan="($lengkap ? 'Klasemen ' . $data['jumlahKontingen'] . ' kabupaten/kota se-Sulawesi Tenggara' : 'Perolehan medali kontingen Kota Kendari') . '. Pertandingan ' . $data['jadwalEvent'] . '.'">
       <x-slot:depan>
         <x-porprov.logo class="w-56 shrink-0 lg:w-60" />
       </x-slot:depan>
@@ -35,7 +40,7 @@
       </p>
     </x-beranda.judul>
 
-    @if ($data['sudahDimulai'])
+    @if ($data['sudahDimulai'] && $lengkap)
       {{-- Ringkasan medali yang sudah dibagikan ke seluruh kontingen. --}}
       <ul class="mb-4 grid grid-cols-2 gap-3 lg:mb-5 lg:grid-cols-4 lg:gap-4">
         @foreach ([...$medali, 'total' => ['label' => 'Total medali']] as $kunci => $m)
@@ -62,13 +67,19 @@
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:gap-5">
       {{-- Kartu Kota Kendari: peringkat dan komposisi medali Kota Kendari, atau hitung mundur sebelum acara. --}}
       <div @class(['lg:col-span-4' => $data['sudahDimulai'], 'lg:col-span-5' => ! $data['sudahDimulai']])>
-        <x-porprov.kartu-tuan-rumah :data="$data" :fase="\App\Support\Porprov::fase()" :tautan="['/porprov2026', 'Klasemen, jadwal & hasil Kendari']" />
+        <x-porprov.kartu-tuan-rumah :data="$data" :fase="\App\Support\Porprov::fase()" :tautan="['/porprov2026', $lengkap ? 'Klasemen, jadwal & hasil Kendari' : 'Jadwal & hasil Kendari']" />
       </div>
 
-      @if ($data['sudahDimulai'])
+      @if ($data['sudahDimulai'] && $lengkap)
         <div class="min-w-0 lg:col-span-8">
           <x-porprov.kartu-klasemen :data="$data" :buka="['#perolehan-medali']" kunci="beranda" />
         </div>
+      @elseif ($data['sudahDimulai'])
+        @if ($caborKendari->isNotEmpty())
+          <div class="min-w-0 lg:relative lg:col-span-8">
+            <x-porprov.cabor-kendari :cabor-kendari="$caborKendari" :medali="$medali" :status="$data['statusLabel']" />
+          </div>
+        @endif
       @else
         <div class="lg:col-span-7">
           <div class="flex h-full flex-col justify-center rounded-[2rem] bg-white p-6 ring-1 ring-black/5 lg:p-8">

@@ -16,23 +16,15 @@
 
 {{-- Kartu klasemen kab/kota (beranda dan /porprov2026): judul, pencarian nama, tabel berlencana (components/porprov/
      tabel-klasemen), sumber & aturan peringkat, tombol tampilkan semua. Ringkas dulu (N teratas + Kota Kendari);
-     terbuka penuh bila halaman dibuka lewat salah satu jangkar `buka`. --}}
-<div class="overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5"
+     terbuka penuh bila halaman dibuka lewat salah satu jangkar `buka`. Setinggi kartu Kota Kendari di sebelahnya
+     (h-full); bila kartu itu lebih tinggi, sisanya jadi jarak di atas baris sumber. --}}
+<div class="flex h-full flex-col overflow-hidden rounded-[2rem] bg-white ring-1 ring-black/5"
   x-data="{
     semua: @js($buka).includes(location.hash),
     cari: '',
     nama: @js($klasemen->pluck('nama')->map(fn ($n) => mb_strtolower($n))->values()),
     get kataKunci() { return this.cari.trim().toLowerCase() },
     get adaHasil() { return ! this.kataKunci || this.nama.some((n) => n.includes(this.kataKunci)) },
-    // Jendela medali Kendari per cabor (tabel-klasemen): cabor yang hasil pertandingannya sedang dibuka; null = daftar cabor.
-    rinci: null,
-    lihatRinci(cabor) {
-      this.rinci = cabor;
-      this.$nextTick(() => {
-        this.$refs.gulirCabor.scrollTop = 0;
-        (cabor ? this.$refs.kembaliCabor : this.$refs.gulirCabor).focus({ preventScroll: true });
-      });
-    },
   }">
   <div class="flex flex-col gap-3 border-b border-black/5 p-5 sm:flex-row sm:items-center sm:justify-between lg:px-6">
     <div>
@@ -50,7 +42,7 @@
   <x-porprov.tabel-klasemen :klasemen="$klasemen" :ringkas="$ringkas" :medali="$medali" :total="$total"
     :cabor-kendari="$data['caborKendari'] ?? collect()" :status="$data['statusLabel']" />
 
-  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-black/5 px-5 py-4 lg:px-6">
+  <div class="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-black/5 px-5 py-4 lg:px-6">
     <p class="max-w-md text-xs text-slate-600">
       Perolehan yang sama berbagi peringkat. Sumber: rekap resmi panitia Porprov XV Sultra 2026.
     </p>

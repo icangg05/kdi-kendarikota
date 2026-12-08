@@ -3,6 +3,7 @@
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\Pages\Porprov as HalamanPorprov;
+use App\Models\Pengaturan;
 use App\Models\Popup;
 use App\Models\PorprovJadwal;
 use App\Models\PorprovKontingen;
@@ -25,6 +26,8 @@ class PorprovPageTest extends TestCase
     parent::setUp();
     PorprovJadwal::query()->delete();
     PorprovKontingen::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    // Bawaan: kab/kota lain tampil, apa pun yang sedang dipilih petugas di database dev.
+    Pengaturan::where('slug', 'porprov_tampil_kontingen_lain')->delete();
   }
 
   protected function tearDown(): void
@@ -109,7 +112,7 @@ class PorprovPageTest extends TestCase
       ->assertSee('Medali Kota Kendari per cabor')
       ->assertSeeInOrder(['Gulat', 'Tinju', 'Total Kota Kendari'])
       ->getContent();
-    $this->assertSame(1, substr_count($halaman, '$refs.caborKendari.showModal()'), 'hanya baris Kota Kendari yang bisa diklik');
+    $this->assertSame(1, substr_count($halaman, "\$dispatch('buka-cabor-kendari')"), 'hanya baris Kota Kendari yang bisa diklik');
     $jendela = strstr(strstr($halaman, 'x-ref="caborKendari"'), '</dialog>', true);
     $this->assertStringContainsString('Gulat', $jendela);
     $this->assertStringNotContainsString('Dayung', $jendela, 'cabor tanpa medali tidak tampil');
@@ -118,6 +121,96 @@ class PorprovPageTest extends TestCase
     PorprovMedaliCabor::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
     PorprovKontingen::where('slug', '!=', Porprov::SLUG_KENDARI)->limit(1)->update(['emas' => 1]);
     $this->get('/porprov2026')->assertOk()->assertSee('Klasemen kab/kota')->assertDontSeeHtml('caborKendari');
+  }
+
+  /**
+   * Centang "Tampilkan kab/kota selain Kota Kendari" dimatikan di /admin-porprov (rekap kab/kota lain terlambat): web
+   * hanya menampilkan Kota Kendari, tanpa peringkat dan klasemen; pengganti klasemen = medali Kendari per cabor.
+   */
+  public function test_kab_kota_lain_bisa_disembunyikan_dari_web(): void
+  {
+    PorprovMedaliCabor::query()->update(['emas' => 0, 'perak' => 0, 'perunggu' => 0]);
+    PorprovMedaliCabor::where('cabor', 'Gulat')->update(['emas' => 2, 'perak' => 1]);
+    Porprov::sinkronkanKendari();
+    PorprovKontingen::where('slug', 'kab-muna')->update(['emas' => 9, 'updated_at' => '2026-12-01 00:00:00']);
+    $atur = fn (string $slug, string $nilai) => Pengaturan::updateOrCreate(['slug' => $slug], ['label' => Porprov::PENGATURAN[$slug], 'value' => $nilai]);
+    $atur('porprov_tampil_beranda', '1');
+    $atur('porprov_tampil_kontingen_lain', '0');
+
+    $data = Porprov::untukWeb();
+    $this->assertSame(['Kota Kendari'], $data['klasemen']->pluck('nama')->all());
+    $this->assertNull($data['kendari']['peringkat']);
+    $this->assertSame('Perolehan Sementara', $data['statusLabel']);
+    $this->assertSame(Porprov::formatWaktu(PorprovKontingen::where('slug', Porprov::SLUG_KENDARI)->value('updated_at')), $data['diperbarui']);
+    // Panel admin tetap menghitung dari semua kab/kota.
+    $this->assertSame(2, Porprov::ringkasan()['kendari']['peringkat']);
+    $this->assertSame(16, Porprov::ringkasan()['jumlahKontingen']);
+
+    foreach (['/porprov2026', '/'] as $url) {
+      $halaman = $this->get($url)->assertOk()
+        ->assertDontSee('Klasemen kab/kota')->assertDontSee('Kab. Muna')->assertDontSee('dari 16 kab/kota')
+        ->assertDontSee('Total seluruh kontingen')->assertDontSee('Klasemen Sementara')
+        ->assertSee('Perolehan Sementara')
+        ->assertSee('Medali Kota Kendari per cabor')->assertSee('Total Kota Kendari')
+        ->getContent();
+      $this->assertStringNotContainsString('<dialog x-ref="caborKendari"', $halaman, "$url: per cabor tampil sebagai kartu, bukan jendela");
+      $this->assertStringContainsString('<dialog x-ref="hasilCabor"', $halaman, "$url: hasil satu cabor dibuka sebagai jendela per cabor");
+      $this->assertStringContainsString('>No</th>', $halaman, "$url: daftar cabor bernomor urut");
+      $this->assertMatchesRegularExpression('#>3</span>\s*<span[^>]*>total<br>medali</span>#', $halaman, "$url: angka besar kartu Kendari = total medali");
+    }
+
+    // Dinyalakan lagi: klasemen dan peringkat kembali.
+    $atur('porprov_tampil_kontingen_lain', '1');
+    $this->get('/porprov2026')->assertOk()
+      ->assertSee('Klasemen kab/kota')->assertSee('Kab. Muna')->assertSee('#2')->assertSee('dari 16 kab/kota')->assertSee('Klasemen Sementara')
+      ->assertDontSee('>No</th>', false); // nomor urut cabor hanya di kartu per cabor, tidak di jendela klasemen
+    $this->get('/')->assertOk()->assertSee('Klasemen kab/kota')->assertSee('Total seluruh kontingen');
+  }
+
+  /** Kartu Kota Kendari: peraih medali terbaru dari Jadwal & hasil (terbaru dulu), di beranda dan /porprov2026. */
+  public function test_kartu_kendari_memuat_peraih_medali_terbaru(): void
+  {
+    PorprovKontingen::where('slug', Porprov::SLUG_KENDARI)->update(['emas' => 1, 'perak' => 1]);
+    Pengaturan::updateOrCreate(['slug' => 'porprov_tampil_beranda'], ['label' => Porprov::PENGATURAN['porprov_tampil_beranda'], 'value' => '1']);
+    $this->get('/porprov2026')->assertOk()->assertDontSee('Medali terbaru');
+
+    $this->jadwal('2026-12-05', '09:00', 'Karate', 'Atlet Perak Lama', 'Juara 2', 'perak');
+    $this->jadwal('2026-12-06', '10:00', 'Tinju', 'Tim Tinju Kota Kendari', 'Juara 1', 'emas');
+    $this->jadwal('2026-12-06', '11:00', 'Tinju', 'Atlet Tanpa Medali', 'Kalah angka');
+
+    $this->assertSame(['Tim Tinju', 'Atlet Perak Lama'], Porprov::medaliTerbaru()->pluck('peserta')->all());
+    $this->assertSame('6 Des', Porprov::medaliTerbaru()->first()['tanggal']);
+
+    foreach (['/porprov2026', '/'] as $url) {
+      $kartu = strstr($this->get($url)->assertOk()->getContent(), 'Medali terbaru');
+      $this->assertNotFalse($kartu, "$url: daftar medali terbaru tampil");
+      $kartu = strstr($kartu, '</ul>', true);
+      $this->assertLessThan(strpos($kartu, 'Atlet Perak Lama'), strpos($kartu, 'Tim Tinju'), "$url: terbaru dulu");
+      $this->assertStringNotContainsString('Atlet Tanpa Medali', $kartu);
+    }
+  }
+
+  /** Venue yang belum diisi di admin diisi venue cabor itu dari daftar venue panitia; cabor tak dikenal: "Menyesuaikan". */
+  public function test_venue_kosong_diisi_dari_daftar_venue_panitia(): void
+  {
+    $this->assertSame('Lapangan Futsal Hotel Plaza Kubra', Porprov::venueCabor('Gulat'));
+    $this->assertSame('Aula Dalas Polda Sultra', Porprov::venueCabor('Tinju (Boxing)'));
+    $this->assertSame('ASR Sport Center', Porprov::venueCabor('Bola Tangan'), 'lewat nama lain cabor (Handball)');
+    $this->assertSame('Pantai Nambo & Gelanggang Renang Brimob', Porprov::venueCabor('Renang'));
+    $this->assertSame('Lapangan Tenis Korem', Porprov::venueCabor('Tenis'));
+    $this->assertNull(Porprov::venueCabor('Lari Santai'));
+
+    $this->jadwal('2026-12-06', '08:00', 'Gulat', 'Pegulat Tanpa Venue', venue: null);
+    $this->jadwal('2026-12-06', '09:00', 'Gulat', 'Pegulat Bervenue', venue: 'GOR Uji');
+    $this->jadwal('2026-12-06', '10:00', 'Lari Santai', 'Pelari Tanpa Venue', venue: null);
+
+    Livewire::test(HalamanPorprov::class)->set('hari', 'semua')
+      ->assertSeeInOrder(['Pegulat Tanpa Venue', 'Lapangan Futsal Hotel Plaza Kubra', 'Pegulat Bervenue', 'GOR Uji', 'Pelari Tanpa Venue', 'Menyesuaikan'])
+      ->assertSeeHtml('query=' . rawurlencode('Lapangan Futsal Hotel Plaza Kubra, Sulawesi Tenggara'))
+      ->assertSeeHtml('query=' . rawurlencode('GOR Uji, Kendari'))
+      // Venue hasil isian ikut bisa dicari.
+      ->set('cari', 'plaza kubra')
+      ->assertSee('Pegulat Tanpa Venue')->assertDontSee('Pegulat Bervenue');
   }
 
   /** Klik cabor di jendela per cabor: hasil pertandingan cabor itu dicari dari Jadwal & hasil menurut nama cabor. */

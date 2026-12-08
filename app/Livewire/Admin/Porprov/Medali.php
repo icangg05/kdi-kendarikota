@@ -11,12 +11,14 @@ use Illuminate\Support\Once;
 use Illuminate\Validation\Rule;
 
 /**
- * Perolehan medali 17 kontingen (diisi lewat migrasi; tidak ditambah/dihapus di sini). Petugas mengetik angka langsung
+ * Perolehan medali 16 kontingen (diisi lewat migrasi; tidak ditambah/dihapus di sini). Petugas mengetik angka langsung
  * di tabel, lalu menekan Simpan di bilah yang menempel di dasar layar (atau Enter); semua angka yang diubah tersimpan
  * sekaligus. Sebelumnya tiap sel tersimpan otomatis; diganti tombol Simpan atas permintaan (Des 2026). Kendari di atas,
  * sisanya urut nama supaya baris tidak berpindah saat angka diubah; peringkat di web dihitung otomatis
  * (App\Support\Porprov). Angka Kota Kendari hanya tampil: jumlah medali per cabor (MedaliCabor), permintaan Kabid
- * Kominfo (Des 2026).
+ * Kominfo (Des 2026). Pengaturan Porprov (jendela): tampil di beranda, status klasemen, dan centang "Tampilkan kab/kota
+ * selain Kota Kendari" (Des 2026) untuk menyembunyikan angka kab/kota lain dari web selama rekapnya belum diperbarui;
+ * angkanya tetap tersimpan dan tetap bisa diubah di sini.
  */
 class Medali extends Komponen
 {
@@ -31,6 +33,8 @@ class Medali extends Komponen
   public string $porprov_tampil_beranda = '1';
 
   public string $porprov_status = 'sementara';
+
+  public bool $porprov_tampil_kontingen_lain = true;
 
   public function mount(): void
   {
@@ -71,6 +75,7 @@ class Medali extends Komponen
     $nilai = Pengaturan::whereIn('slug', array_keys(Porprov::PENGATURAN))->pluck('value', 'slug');
     $this->porprov_tampil_beranda = (string) ($nilai['porprov_tampil_beranda'] ?? '1');
     $this->porprov_status = (string) ($nilai['porprov_status'] ?? 'sementara');
+    $this->porprov_tampil_kontingen_lain = (string) ($nilai['porprov_tampil_kontingen_lain'] ?? '1') === '1';
     $this->resetValidation();
     $this->pengaturanTerbuka = true;
   }
@@ -85,11 +90,13 @@ class Medali extends Komponen
     $this->validate([
       'porprov_tampil_beranda' => ['required', Rule::in(['1', '0'])],
       'porprov_status' => ['required', Rule::in(['sementara', 'akhir'])],
-    ], [], ['porprov_tampil_beranda' => 'tampil di beranda', 'porprov_status' => 'status klasemen']);
+      'porprov_tampil_kontingen_lain' => ['boolean'],
+    ], [], ['porprov_tampil_beranda' => 'tampil di beranda', 'porprov_status' => 'status klasemen', 'porprov_tampil_kontingen_lain' => 'tampilkan kab/kota lain']);
 
     foreach (Porprov::PENGATURAN as $slug => $label) {
-      // Kolom value NOT NULL, jadi jangan pernah simpan null.
-      Pengaturan::updateOrCreate(['slug' => $slug], ['label' => $label, 'value' => (string) $this->{$slug}]);
+      // Kolom value NOT NULL, jadi jangan pernah simpan null; centang disimpan '1'/'0'.
+      $nilai = is_bool($this->{$slug}) ? ($this->{$slug} ? '1' : '0') : (string) $this->{$slug};
+      Pengaturan::updateOrCreate(['slug' => $slug], ['label' => $label, 'value' => $nilai]);
     }
 
     $this->pengaturanTerbuka = false;

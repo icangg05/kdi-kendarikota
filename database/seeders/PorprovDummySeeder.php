@@ -38,7 +38,6 @@ class PorprovDummySeeder extends Seeder
     'kab-kolaka-timur'      => [3, 5, 6],
     'kab-wakatobi'          => [3, 2, 5],
     'kab-muna-barat'        => [2, 4, 5],
-    'kab-buton-tengah'      => [2, 3, 4],
     'kab-buton-utara'       => [1, 2, 4],
     'kab-konawe-kepulauan'  => [1, 2, 4],
     'kab-buton-selatan'     => [0, 2, 3],
@@ -126,6 +125,6 @@ class PorprovDummySeeder extends Seeder
       Pengaturan::where('slug', 'porprov_status')->update(['value' => 'sementara']);
     });
 
-    $this->command?->info('Data contoh Porprov terisi: 17 kontingen, ' . count($jadwal) . ' jadwal kontingen Kendari.');
+    $this->command?->info('Data contoh Porprov terisi: ' . count(self::MEDALI) . ' kontingen, ' . count($jadwal) . ' jadwal kontingen Kendari.');
   }
 }

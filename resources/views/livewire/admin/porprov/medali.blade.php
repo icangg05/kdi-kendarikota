@@ -22,7 +22,12 @@
     <section class="adm-kartu" aria-labelledby="judul-medali">
       <div class="adm-kartu__kepala">
         <h2 class="adm-kartu__judul" id="judul-medali">{{ $ringkasan['jumlahKontingen'] }} kontingen <small>Terakhir diperbarui: {{ $ringkasan['diperbarui'] ?? 'belum pernah' }}</small></h2>
-        <x-admin.lencana :jenis="$ringkasan['tampilBeranda'] ? 'sukses' : null" :ikon="$ringkasan['tampilBeranda'] ? 'eye' : 'eye-off'">{{ $ringkasan['tampilBeranda'] ? 'Tampil di beranda' : 'Disembunyikan dari beranda' }}</x-admin.lencana>
+        <div style="display: flex; flex-wrap: wrap; gap: .5rem">
+          @unless ($ringkasan['tampilKontingenLain'])
+            <x-admin.lencana jenis="peringatan" ikon="eye-off">Kab/kota lain disembunyikan dari web</x-admin.lencana>
+          @endunless
+          <x-admin.lencana :jenis="$ringkasan['tampilBeranda'] ? 'sukses' : null" :ikon="$ringkasan['tampilBeranda'] ? 'eye' : 'eye-off'">{{ $ringkasan['tampilBeranda'] ? 'Tampil di beranda' : 'Disembunyikan dari beranda' }}</x-admin.lencana>
+        </div>
       </div>
       <div class="adm-tabel-wadah">
         <table class="adm-tabel adm-tabel--medali">
@@ -115,6 +120,8 @@
             <label><input type="radio" name="tampil" value="0" wire:model="porprov_tampil_beranda"> Tidak</label>
           </div>
         </x-admin.isian>
+        <x-admin.sakelar model="porprov_tampil_kontingen_lain" label="Tampilkan kab/kota selain Kota Kendari"
+          bantuan="Matikan selama rekap kab/kota lain belum diperbarui: beranda dan halaman Porprov hanya menampilkan medali Kota Kendari, tanpa peringkat dan klasemen. Angka kab/kota lain tetap tersimpan." />
         <x-admin.isian label="Status klasemen" untuk="porprov_status" wajib bantuan="Ubah ke “Klasemen Akhir” setelah penutupan Porprov (12 Desember 2026).">
           <x-admin.pilih-cari id="porprov_status" label="Status klasemen" :opsi="['sementara' => 'Klasemen Sementara', 'akhir' => 'Klasemen Akhir']" :nilai="$porprov_status" cari="Cari status…" wire:model="porprov_status" />
         </x-admin.isian>

@@ -48,14 +48,22 @@ class Porprov extends Component
     $hariIni = $sekarang->toDateString();
     $jamKini = $sekarang->format('H.i');
 
-    $semua = collect(DataPorprov::jadwal())->map(fn (array $j) => [
-      ...$j,
-      'peserta'  => self::singkatPeserta($j['atlet']),
-      'kelompok' => self::jenisHasil($j['hasil']),
-      // Belum ada hasil padahal tanggal (atau jam hari ini) sudah lewat.
-      'menunggu' => ! $j['selesai'] && ($j['tanggal'] < $hariIni || ($j['tanggal'] === $hariIni && $j['waktu'] && $j['waktu'] < $jamKini)),
-      'peta'     => $j['venue'] ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($j['venue'] . ', Kendari') : null,
-    ]);
+    $venueCabor = [];
+    $semua = collect(DataPorprov::jadwal())->map(function (array $j) use ($hariIni, $jamKini, &$venueCabor) {
+      // Venue yang belum diisi di admin diisi venue cabor itu menurut daftar panitia (bisa di luar Kendari, mis. Muna).
+      $dariDaftar = blank($j['venue']);
+      $venue = $dariDaftar ? ($venueCabor[$j['cabor']] ??= (string) DataPorprov::venueCabor($j['cabor'])) : $j['venue'];
+
+      return [
+        ...$j,
+        'venue'    => $venue ?: null,
+        'peserta'  => self::singkatPeserta($j['atlet']),
+        'kelompok' => self::jenisHasil($j['hasil']),
+        // Belum ada hasil padahal tanggal (atau jam hari ini) sudah lewat.
+        'menunggu' => ! $j['selesai'] && ($j['tanggal'] < $hariIni || ($j['tanggal'] === $hariIni && $j['waktu'] && $j['waktu'] < $jamKini)),
+        'peta'     => $venue ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($venue . ($dariDaftar ? ', Sulawesi Tenggara' : ', Kendari')) : null,
+      ];
+    });
 
     $daftarCabor = $semua->pluck('cabor')->unique()->sort(fn ($a, $b) => strcoll($a, $b))->values();
     $cabor = $daftarCabor->contains($this->cabor) ? $this->cabor : '';
@@ -99,14 +107,15 @@ class Porprov extends Component
       ];
     })->values();
 
-    $ringkasan = DataPorprov::ringkasan();
+    // Ringkasan + klasemen untuk web: tanpa kab/kota lain bila admin menyembunyikannya.
+    $ringkasan = DataPorprov::untukWeb();
 
     // Thumbnail saat tautan halaman ini dibagikan (WhatsApp dll.): poster popup beranda yang menautkan ke /porprov2026
     // (permintaan Kabid Kominfo), ikut berganti bila poster diganti di /admin/popup. Tanpa popup: logo Pemkot (layout).
     $popup = Popup::where('tautan', 'like', '%/porprov2026%')->latest('updated_at')->first();
 
     return view('livewire.pages.porprov', [
-      'ringkasan'   => [...$ringkasan, 'klasemen' => DataPorprov::klasemen(), 'caborKendari' => DataPorprov::caborKendari()],
+      'ringkasan'   => [...$ringkasan, 'caborKendari' => DataPorprov::caborKendari(), 'medaliTerbaru' => DataPorprov::medaliTerbaru()],
       'fase'        => $fase,
       'semua'       => $semua,
       'cocok'       => $cocok,
@@ -121,7 +130,7 @@ class Porprov extends Component
     ])
       ->title('Kontingen Kota Kendari · Porprov XV Sultra 2026')
       ->layoutData([
-        'description' => 'Klasemen perolehan medali, jadwal & hasil pertandingan Kontingen Kota Kendari, serta venue tiap cabang olahraga Porprov XV Sulawesi Tenggara 2026.',
+        'description' => ($ringkasan['tampilKontingenLain'] ? 'Klasemen perolehan medali' : 'Perolehan medali') . ', jadwal & hasil pertandingan Kontingen Kota Kendari, serta venue tiap cabang olahraga Porprov XV Sulawesi Tenggara 2026.',
         'image'       => Gambar::pratinjauTautan($popup?->gambar),
       ]);
   }

@@ -77,10 +77,10 @@ class Beranda extends Component
       'popup'      => rescue(fn () => Popup::beranda(), null, false),
       // Kalau data Porprov bermasalah, cukup seksinya yang hilang; beranda tetap jalan.
       'porprov'    => rescue(function () {
-        $ringkasan = Porprov::ringkasan();
+        $porprov = Porprov::untukWeb();
 
-        return $ringkasan['tampilBeranda']
-          ? [...$ringkasan, 'klasemen' => Porprov::klasemen(), 'caborKendari' => Porprov::caborKendari()]
+        return $porprov['tampilBeranda']
+          ? [...$porprov, 'caborKendari' => Porprov::caborKendari(), 'medaliTerbaru' => Porprov::medaliTerbaru()]
           : null;
       }, null),
     ]);

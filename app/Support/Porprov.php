@@ -88,10 +88,15 @@ final class Porprov
     ['Wushu', 'GOR Lapangan Benu-Benua'],
   ];
 
-  /** Key di tabel pengaturan => label. */
+  /**
+   * Key di tabel pengaturan => label. `porprov_tampil_kontingen_lain` (Des 2026): rekap kab/kota lain sering terlambat,
+   * jadi admin bisa menyembunyikannya dari web; yang tampil tinggal Kota Kendari (lihat untukWeb()). Barisnya baru ada
+   * setelah pengaturan pertama kali disimpan; selama belum ada, dianggap tampil.
+   */
   public const PENGATURAN = [
-    'porprov_tampil_beranda' => 'Porprov: Tampil di Beranda',
-    'porprov_status'         => 'Porprov: Status Klasemen',
+    'porprov_tampil_beranda'        => 'Porprov: Tampil di Beranda',
+    'porprov_status'                => 'Porprov: Status Klasemen',
+    'porprov_tampil_kontingen_lain' => 'Porprov: Tampil Kab/Kota Selain Kendari',
   ];
 
   /**
@@ -108,17 +113,33 @@ final class Porprov
     ));
   }
 
-  /** Ringkasan untuk beranda dan halaman kontingen. */
+  /** Ringkasan seluruh kontingen untuk panel admin (peringkat Kendari selalu dihitung dari semua kab/kota). */
   public static function ringkasan(): array
   {
-    return self::susunRingkasan(
-      self::klasemen(),
-      Pengaturan::query()
-        ->whereIn('slug', array_keys(self::PENGATURAN))
-        ->pluck('value', 'slug')
-        ->all(),
-      self::kontingen()->max('updated_at'),
-    );
+    return self::susunRingkasan(self::klasemen(), self::pengaturan(), self::kontingen()->max('updated_at'));
+  }
+
+  /**
+   * Ringkasan + klasemen untuk web (beranda dan /porprov2026). Bila admin menyembunyikan kab/kota lain, yang ikut hanya
+   * Kota Kendari: klasemen satu baris tanpa peringkat (peringkat bergantung angka kab/kota lain), waktu "diperbarui"
+   * milik Kendari sendiri, dan statusnya disebut "Perolehan" karena klasemennya tidak tampil.
+   *
+   * @return array{klasemen: Collection, tampilKontingenLain: bool, ...}
+   */
+  public static function untukWeb(): array
+  {
+    $pengaturan = self::pengaturan();
+    $kontingen = self::kontingen();
+    $klasemen = self::klasemen();
+
+    if (($pengaturan['porprov_tampil_kontingen_lain'] ?? '1') === '1') {
+      return [...self::susunRingkasan($klasemen, $pengaturan, $kontingen->max('updated_at')), 'klasemen' => $klasemen];
+    }
+
+    $klasemen = $klasemen->where('is_kendari', true)->map(fn (array $b) => [...$b, 'peringkat' => null])->values();
+    $ringkasan = self::susunRingkasan($klasemen, $pengaturan, $kontingen->where('slug', self::SLUG_KENDARI)->max('updated_at'));
+
+    return [...$ringkasan, 'statusLabel' => str_replace('Klasemen', 'Perolehan', $ringkasan['statusLabel']), 'klasemen' => $klasemen];
   }
 
   /**
@@ -261,6 +282,50 @@ final class Porprov
     return $nilaiTerbaik >= 55 ? $terbaik : null;
   }
 
+  /**
+   * Venue cabor menurut daftar panitia (VENUE), pengisi venue pertandingan yang belum diisi di Jadwal & hasil. Nama
+   * cabor jadwal diketik bebas, jadi dicocokkan seperti rekap medali (cocokkanCabor); bila tidak langsung cocok, dicoba
+   * lewat nama lain cabor itu (ALIAS_CABOR), mis. "Bola Tangan" -> "Handball". Null bila cabornya tidak dikenali.
+   */
+  public static function venueCabor(string $cabor): ?string
+  {
+    $venue = array_column(self::VENUE, 1, 0);
+    $cocok = self::cocokkanCabor($cabor, array_keys($venue));
+
+    if (! $cocok && ($baku = self::cocokkanCabor($cabor, array_keys(self::ALIAS_CABOR)))) {
+      foreach ([$baku, ...self::ALIAS_CABOR[$baku]] as $namaLain) {
+        if ($cocok = self::cocokkanCabor($namaLain, array_keys($venue))) {
+          break;
+        }
+      }
+    }
+
+    return $cocok ? $venue[$cocok] : null;
+  }
+
+  /**
+   * Peraih medali Kota Kendari terbaru dari Jadwal & hasil (pertandingan yang medalinya sudah diisi), terbaru dulu,
+   * untuk kartu Kota Kendari di beranda dan /porprov2026. Jadwal tidak terhubung dengan rekap medali, jadi daftar ini
+   * bukan sumber angka medali.
+   *
+   * @return Collection<int, array{peserta:string, cabor:string, nomor:?string, medali:string, tanggal:string}>
+   */
+  public static function medaliTerbaru(int $batas = 12): Collection
+  {
+    return PorprovJadwal::query()
+      ->whereIn('medali', array_keys(self::MEDALI))
+      ->orderByDesc('tanggal')->orderByDesc('waktu')->orderByDesc('id')
+      ->limit($batas)
+      ->get()
+      ->map(fn (PorprovJadwal $j) => [
+        'peserta' => self::singkatPeserta($j->atlet),
+        'cabor'   => $j->cabor,
+        'nomor'   => $j->nomor,
+        'medali'  => $j->medali,
+        'tanggal' => $j->tanggal->locale('id')->translatedFormat('j M'),
+      ]);
+  }
+
   /** "Tim Bola Voli Putri Kota Kendari" -> "Tim Bola Voli Putri" (halaman Porprov sudah tentang kontingen Kendari). */
   public static function singkatPeserta(string $atlet): string
   {
@@ -376,13 +441,14 @@ final class Porprov
     $akhir = ($pengaturan['porprov_status'] ?? 'sementara') === 'akhir';
 
     return [
-      'kendari'         => $klasemen->firstWhere('slug', self::SLUG_KENDARI),
-      'jumlahKontingen' => $klasemen->count(),
-      'sudahDimulai'    => $klasemen->sum('total') > 0,
-      'statusLabel'     => $akhir ? 'Klasemen Akhir' : 'Klasemen Sementara',
-      'diperbarui'      => self::formatWaktu($diperbarui),
-      'jadwalEvent'     => self::JADWAL_EVENT,
-      'tampilBeranda'   => ($pengaturan['porprov_tampil_beranda'] ?? '1') === '1',
+      'kendari'             => $klasemen->firstWhere('slug', self::SLUG_KENDARI),
+      'jumlahKontingen'     => $klasemen->count(),
+      'sudahDimulai'        => $klasemen->sum('total') > 0,
+      'statusLabel'         => $akhir ? 'Klasemen Akhir' : 'Klasemen Sementara',
+      'diperbarui'          => self::formatWaktu($diperbarui),
+      'jadwalEvent'         => self::JADWAL_EVENT,
+      'tampilBeranda'       => ($pengaturan['porprov_tampil_beranda'] ?? '1') === '1',
+      'tampilKontingenLain' => ($pengaturan['porprov_tampil_kontingen_lain'] ?? '1') === '1',
     ];
   }
 
@@ -416,6 +482,12 @@ final class Porprov
     $waktu = $waktu instanceof DateTimeInterface ? Carbon::instance($waktu) : Carbon::parse($waktu);
 
     return $waktu->timezone(self::TZ)->locale('id')->translatedFormat('j F Y, H.i') . ' WITA';
+  }
+
+  /** @return array<string, string> slug pengaturan Porprov => nilai */
+  private static function pengaturan(): array
+  {
+    return Pengaturan::query()->whereIn('slug', array_keys(self::PENGATURAN))->pluck('value', 'slug')->all();
   }
 
   /** @return Collection<int, PorprovKontingen> */

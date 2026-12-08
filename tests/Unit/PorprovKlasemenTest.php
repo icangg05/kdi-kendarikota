@@ -80,6 +80,7 @@ class PorprovKlasemenTest extends TestCase
     $this->assertNull($ringkasan['diperbarui']);
     $this->assertSame('Klasemen Sementara', $ringkasan['statusLabel']);
     $this->assertTrue($ringkasan['tampilBeranda']);
+    $this->assertTrue($ringkasan['tampilKontingenLain'], 'tanpa pengaturan tersimpan, kab/kota lain tampil');
   }
 
   public function test_ringkasan_mengikuti_pengaturan(): void
@@ -91,7 +92,7 @@ class PorprovKlasemenTest extends TestCase
 
     $ringkasan = Porprov::susunRingkasan(
       $klasemen,
-      ['porprov_status' => 'akhir', 'porprov_tampil_beranda' => '0'],
+      ['porprov_status' => 'akhir', 'porprov_tampil_beranda' => '0', 'porprov_tampil_kontingen_lain' => '0'],
       null,
     );
 
@@ -100,6 +101,7 @@ class PorprovKlasemenTest extends TestCase
     $this->assertSame(2, $ringkasan['jumlahKontingen']);
     $this->assertSame('Klasemen Akhir', $ringkasan['statusLabel']);
     $this->assertFalse($ringkasan['tampilBeranda']);
+    $this->assertFalse($ringkasan['tampilKontingenLain']);
   }
 
   public function test_waktu_diperbarui_dalam_wita(): void

@@ -32,10 +32,17 @@
           <x-porprov.kartu-tuan-rumah :data="$ringkasan" :fase="$fase" status :tautan="$adaJadwal ? ['#jadwal', 'Jadwal & hasil pertandingan'] : null" />
         </div>
 
-        @if ($ringkasan['sudahDimulai'])
+        @if ($ringkasan['sudahDimulai'] && $ringkasan['tampilKontingenLain'])
           <div class="min-w-0 lg:col-span-8">
             <x-porprov.kartu-klasemen :data="$ringkasan" />
           </div>
+        @elseif ($ringkasan['sudahDimulai'])
+          {{-- Kab/kota lain disembunyikan admin: pengganti klasemen = medali Kota Kendari per cabor. --}}
+          @if ($ringkasan['caborKendari']->isNotEmpty())
+            <div class="min-w-0 lg:relative lg:col-span-8">
+              <x-porprov.cabor-kendari :cabor-kendari="$ringkasan['caborKendari']" :medali="$paletMedali" :status="$ringkasan['statusLabel']" />
+            </div>
+          @endif
         @else
           <div class="lg:col-span-7">
             <div class="h-full rounded-[2rem] bg-white p-6 ring-1 ring-black/5 lg:p-8">
@@ -161,12 +168,13 @@
 
               {{-- Tabel ringkas (permintaan Kabid Kominfo, Des 2026). Desktop (md+): kolom Jam | Cabor & nomor | Atlet / tim | Venue |
                    Hasil. Ponsel: baris yang sama disusun ulang dengan grid (jam di kiri; cabor, atlet, venue, hasil bertumpuk
-                   di kanan lewat col-start-2) dan judul kolom hanya untuk pembaca layar; sel yang kosong disembunyikan. --}}
-              <div class="overflow-hidden rounded-3xl bg-white ring-1 ring-black/5">
+                   di kanan lewat col-start-2) dan judul kolom hanya untuk pembaca layar; sel yang kosong disembunyikan.
+                   Venue yang belum diisi di admin sudah diganti venue cabornya dari daftar panitia (App\Livewire\Pages\Porprov). --}}
+              <div class="overflow-hidden rounded-3xl bg-white ring-1 ring-black/10">
                 <table class="w-full border-collapse text-left text-sm">
                   <caption class="sr-only">Jadwal dan hasil pertandingan Kota Kendari, {{ $g['label'] }}</caption>
                   <thead class="max-md:sr-only">
-                    <tr class="border-b border-black/5 bg-krem/60 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+                    <tr class="border-b border-tinta/15 bg-krem/60 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
                       <th scope="col" class="w-20 py-2.5 pl-6 pr-3">Jam</th>
                       <th scope="col" class="w-[26%] py-2.5 pr-4">Cabor &amp; nomor</th>
                       <th scope="col" class="py-2.5 pr-4">Atlet / tim</th>
@@ -174,7 +182,8 @@
                       <th scope="col" class="w-[22%] py-2.5 pr-6">Hasil</th>
                     </tr>
                   </thead>
-                  <tbody class="divide-y divide-black/[0.06]">
+                  {{-- Garis antarbaris sengaja tegas (permintaan Des 2026) supaya tiap pertandingan jelas batasnya. --}}
+                  <tbody class="divide-y divide-tinta/15">
                     @foreach ($g['items'] as $j)
                       <tr wire:key="jadwal-{{ $j['id'] }}" class="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 px-4 py-3 transition-colors hover:bg-krem/50 md:table-row md:p-0">
                         @if ($j['waktu'])
@@ -198,7 +207,8 @@
                               <x-ikon name="map-pin" class="mt-0.5 size-3.5 shrink-0" /> <span>{{ $j['venue'] }}<span class="sr-only"> (Google Maps, tab baru)</span></span>
                             </a>
                           @else
-                            <span class="text-slate-400">–</span>
+                            {{-- Venue tidak diisi dan cabornya tidak ada di daftar venue panitia. --}}
+                            <span class="text-xs font-semibold leading-5 text-slate-500">Menyesuaikan</span>
                           @endif
                         </td>
                         <td @class(['col-start-2 max-md:mt-1 md:table-cell md:py-3 md:pr-6 md:align-top', 'max-md:hidden' => ! $j['selesai'] && ! $j['menunggu']])>
